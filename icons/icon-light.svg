@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="tileL" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e2e8f3"/>
+    </linearGradient>
+    <linearGradient id="tmarkL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e293b"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect x="10.24" y="10.24" width="491.52" height="491.52" rx="110.08" fill="url(#tileL)"/>
+  <path d="M 134.13 166.78 A 151.04 151.04 0 0 1 377.87 166.78" fill="none" stroke="#7c3aed" stroke-width="58.88" stroke-linecap="butt"/>
+  <path d="M 384.36 176.39 A 151.04 151.04 0 0 1 261.80 406.93" fill="none" stroke="#ea580c" stroke-width="58.88" stroke-linecap="butt"/>
+  <path d="M 250.20 406.93 A 151.04 151.04 0 0 1 127.64 176.39" fill="none" stroke="#0284c7" stroke-width="58.88" stroke-linecap="butt"/>
+  <rect x="98.77" y="156.16" width="314.46" height="30.72" rx="15.36" fill="url(#tmarkL)"/>
+  <rect x="240.64" y="156.16" width="30.72" height="280.32" rx="15.36" fill="url(#tmarkL)"/>
+</svg>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="description" content="T-timer — interval timer for HIIT, Tabata and workouts. Works offline, installs as an app, backups as JSON.">
+<title>T-timer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/icon-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg id="brandMark" class="brand-mark" viewBox="0 0 512 512" width="38" height="38" role="img" aria-label="T-timer">
+      <defs>
+      <linearGradient id="bmTile" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" class="bm-stop-a"/>
+      <stop offset="1" class="bm-stop-b"/>
+      </linearGradient>
+      </defs>
+      <rect x="10.24" y="10.24" width="491.52" height="491.52" rx="110.08" class="bm-tile"/>
+      <path d="M 134.13 166.78 A 151.04 151.04 0 0 1 377.87 166.78" fill="none" stroke="var(--prepare)" stroke-width="58.88" stroke-linecap="butt"/>
+      <path d="M 384.36 176.39 A 151.04 151.04 0 0 1 261.80 406.93" fill="none" stroke="var(--work)" stroke-width="58.88" stroke-linecap="butt"/>
+      <path d="M 250.20 406.93 A 151.04 151.04 0 0 1 127.64 176.39" fill="none" stroke="var(--rest)" stroke-width="58.88" stroke-linecap="butt"/>
+      <rect x="98.77" y="156.16" width="314.46" height="30.72" rx="15.36" class="bm-t"/>
+      <rect x="240.64" y="156.16" width="30.72" height="280.32" rx="15.36" class="bm-t"/>
+      </svg>
+      <div class="brand-text">
+        <h1>T-timer</h1>
+        <p id="activePlanName">Tabata</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btnLang" class="icon-btn" type="button" title="Language / 语言">中文</button>
+      <button id="btnTheme" class="icon-btn" type="button" title="Theme">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12zm0-16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM4.9 4.9a1 1 0 0 1 1.4 0l1.4 1.4a1 1 0 1 1-1.4 1.4L4.9 6.3a1 1 0 0 1 0-1.4zm11.4 11.4a1 1 0 0 1 1.4 0l1.4 1.4a1 1 0 0 1-1.4 1.4l-1.4-1.4a1 1 0 0 1 0-1.4zm2.8-11.4a1 1 0 0 1 0 1.4l-1.4 1.4a1 1 0 1 1-1.4-1.4l1.4-1.4a1 1 0 0 1 1.4 0zM7.7 16.3a1 1 0 0 1 0 1.4l-1.4 1.4a1 1 0 0 1-1.4-1.4l1.4-1.4a1 1 0 0 1 1.4 0z"/></svg>
+      </button>
+      <button id="btnPlans" class="pill-btn" type="button" data-i18n="plans.title">Plans</button>
+      <button id="btnSettings" class="icon-btn" type="button" data-i18n-title="settings.title">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.8 7.8 0 0 0 .1-1 7.8 7.8 0 0 0-.1-1l2.1-1.6a.5.5 0 0 0 .1-.7l-2-3.4a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.4a.5.5 0 0 0 .1.7L4.6 11a7.8 7.8 0 0 0-.1 1 7.8 7.8 0 0 0 .1 1l-2.1 1.6a.5.5 0 0 0-.1.7l2 3.4a.5.5 0 0 0 .6.2l2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6a.5.5 0 0 0 .5.4h4a.5.5 0 0 0 .5-.4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1a.5.5 0 0 0 .6-.2l2-3.4a.5.5 0 0 0-.1-.7L19.4 13zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section id="timerCard" class="timer-card" data-phase="prepare" aria-live="polite">
+      <div class="phase-row">
+        <span id="phaseBadge" class="badge">Get ready</span>
+        <span id="roundInfo" class="round-info"></span>
+      </div>
+
+      <div class="ring-wrap">
+        <svg id="phaseRing" class="ring" viewBox="0 0 300 300" aria-hidden="true">
+          <circle class="ring-track" cx="150" cy="150" r="132"></circle>
+          <circle id="ringProgress" class="ring-progress" cx="150" cy="150" r="132" transform="rotate(-90 150 150)"></circle>
+        </svg>
+        <svg id="cycleRing" class="ring cycle-ring" viewBox="0 0 300 300" aria-hidden="true" hidden>
+          <circle class="ring-track" cx="150" cy="150" r="132"></circle>
+          <g id="cycleArcs"></g>
+          <circle id="cycleDot" class="cycle-dot" cx="150" cy="18" r="7.5"></circle>
+        </svg>
+        <div class="ring-center">
+          <div id="cycleStats" class="cycle-stats" hidden></div>
+          <div id="timeText" class="time">00:10</div>
+          <div id="subText" class="sub">Get ready</div>
+        </div>
+      </div>
+
+      <div id="metaRow" class="meta-row">
+        <div class="meta-item">
+          <span class="meta-label" data-i18n="timer.next">Next</span>
+          <span id="nextText" class="meta-value">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label" data-i18n="timer.totalLeft">Total left</span>
+          <span id="totalText" class="meta-value">00:00</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="btnReset" class="btn ghost" type="button" data-i18n="controls.reset">Reset</button>
+        <button id="btnToggle" class="btn primary" type="button">Start</button>
+        <button id="btnSkip" class="btn ghost" type="button" data-i18n="controls.skip">Skip</button>
+      </div>
+
+      <div class="view-switch" role="tablist">
+        <button id="viewPhase" class="view-btn" type="button" role="tab" data-view="phase" data-i18n="view.phase">Phase</button>
+        <button id="viewCycle" class="view-btn" type="button" role="tab" data-view="cycle" data-i18n="view.cycle">Round</button>
+      </div>
+    </section>
+
+    <section id="scheduleSection" class="schedule" aria-label="Schedule">
+      <div class="schedule-head">
+        <span data-i18n="schedule.title">Schedule</span>
+        <span id="schedulePercent" class="schedule-percent">0%</span>
+      </div>
+      <div class="overall-bar"><div id="overallFill" class="overall-fill"></div></div>
+      <div id="scheduleStrip" class="schedule-strip"></div>
+    </section>
+
+    <p class="hotkeys" data-i18n="hotkeys"></p>
+  </main>
+</div>
+
+<!-- backstage: saved plans and history -->
+<dialog id="dlgPlans" class="sheet wide">
+  <div class="sheet-head">
+    <h2 data-i18n="plans.title">Plans</h2>
+    <button type="button" class="icon-btn close" data-close="dlgPlans" aria-label="Close">✕</button>
+  </div>
+  <div class="panel-head">
+    <h2 data-i18n="plans.saved">Saved plans</h2>
+    <button id="btnNewPlan" class="btn small" type="button" data-i18n="plans.new">New plan</button>
+  </div>
+  <div id="planList" class="plan-list"></div>
+  <hr class="sep">
+  <div class="panel-head">
+    <h2 data-i18n="history.title">History</h2>
+    <button id="btnClearHistory" class="btn small subtle" type="button" data-i18n="history.clear">Clear</button>
+  </div>
+  <ul id="historyList" class="history-list"></ul>
+</dialog>
+
+<!-- plan editor -->
+<dialog id="dlgPlan" class="sheet">
+  <form id="planForm" method="dialog" novalidate>
+    <div class="sheet-head">
+      <h2 id="planDlgTitle" data-i18n="plan.newTitle">New plan</h2>
+      <button type="button" class="icon-btn close" data-close="dlgPlan" aria-label="Close">✕</button>
+    </div>
+    <label class="field">
+      <span data-i18n="plan.name">Name</span>
+      <input id="pfName" type="text" maxlength="40" autocomplete="off" required>
+    </label>
+    <div class="field-grid">
+      <label class="field">
+        <span data-i18n="plan.prepare">Get ready (s)</span>
+        <input id="pfPrepare" type="number" inputmode="numeric" min="0" max="3600" step="1">
+      </label>
+      <label class="field">
+        <span data-i18n="plan.work">Work (s)</span>
+        <input id="pfWork" type="number" inputmode="numeric" min="1" max="7200" step="1">
+      </label>
+      <label class="field">
+        <span data-i18n="plan.rest">Rest (s)</span>
+        <input id="pfRest" type="number" inputmode="numeric" min="0" max="3600" step="1">
+      </label>
+      <label class="field">
+        <span data-i18n="plan.rounds">Rounds</span>
+        <input id="pfRounds" type="number" inputmode="numeric" min="1" max="999" step="1">
+      </label>
+      <label class="field">
+        <span data-i18n="plan.sets">Sets</span>
+        <input id="pfSets" type="number" inputmode="numeric" min="1" max="99" step="1">
+      </label>
+      <label class="field">
+        <span data-i18n="plan.setRest">Rest between sets (s)</span>
+        <input id="pfSetRest" type="number" inputmode="numeric" min="0" max="3600" step="1">
+      </label>
+    </div>
+    <p id="pfTotal" class="hint"></p>
+    <div class="sheet-actions">
+      <button id="btnDeletePlan" class="btn danger" type="button" data-i18n="plan.delete">Delete</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn ghost" data-close="dlgPlan" data-i18n="common.cancel">Cancel</button>
+      <button type="submit" class="btn primary" data-i18n="plan.save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- settings -->
+<dialog id="dlgSettings" class="sheet">
+  <div class="sheet-head">
+    <h2 data-i18n="settings.title">Settings</h2>
+    <button type="button" class="icon-btn close" data-close="dlgSettings" aria-label="Close">✕</button>
+  </div>
+  <div class="setting-list">
+    <label class="switch-row">
+      <span data-i18n="settings.sound">Sound cues</span>
+      <input id="setSound" type="checkbox" class="switch">
+    </label>
+    <label class="switch-row">
+      <span data-i18n="settings.voice">Voice prompts</span>
+      <input id="setVoice" type="checkbox" class="switch">
+    </label>
+    <label class="switch-row">
+      <span data-i18n="settings.vibrate">Vibration</span>
+      <input id="setVibrate" type="checkbox" class="switch">
+    </label>
+    <label class="switch-row">
+      <span data-i18n="settings.tick">Tick in the last 3 seconds</span>
+      <input id="setTick" type="checkbox" class="switch">
+    </label>
+    <label class="switch-row">
+      <span data-i18n="settings.awake">Keep screen on while running</span>
+      <input id="setAwake" type="checkbox" class="switch">
+    </label>
+  </div>
+  <h3 class="setting-title" data-i18n="settings.display">On screen</h3>
+  <div class="setting-list">
+    <label class="switch-row">
+      <span data-i18n="settings.showCountdown">Countdown in the ring</span>
+      <input id="setShowCountdown" type="checkbox" class="switch">
+    </label>
+    <label class="switch-row">
+      <span data-i18n="settings.showMeta">Next &amp; total left</span>
+      <input id="setShowMeta" type="checkbox" class="switch">
+    </label>
+    <label class="switch-row">
+      <span data-i18n="settings.showSchedule">Schedule below the dial</span>
+      <input id="setShowSchedule" type="checkbox" class="switch">
+    </label>
+  </div>
+  <div class="setting-grid">
+    <label class="field">
+      <span data-i18n="settings.language">Language</span>
+      <select id="setLang">
+        <option value="en">English</option>
+        <option value="zh">简体中文</option>
+      </select>
+    </label>
+    <label class="field">
+      <span data-i18n="settings.theme">Theme</span>
+      <select id="setTheme">
+        <option value="auto" data-i18n="settings.themeAuto">System</option>
+        <option value="light" data-i18n="settings.themeLight">Light</option>
+        <option value="dark" data-i18n="settings.themeDark">Dark</option>
+      </select>
+    </label>
+  </div>
+  <hr class="sep">
+  <button id="btnData" class="btn ghost block" type="button" data-i18n="data.open">Backup &amp; data</button>
+  <div class="sheet-actions">
+    <span class="spacer"></span>
+    <button type="button" class="btn primary" data-close="dlgSettings" data-i18n="common.done">Done</button>
+  </div>
+</dialog>
+
+<!-- backup -->
+<dialog id="dlgData" class="sheet">
+  <div class="sheet-head">
+    <h2 data-i18n="data.title">Backup &amp; data</h2>
+    <button type="button" class="icon-btn close" data-close="dlgData" aria-label="Close">✕</button>
+  </div>
+  <p id="dataStats" class="hint"></p>
+  <div class="data-actions">
+    <button id="btnExport" class="btn primary block" type="button" data-i18n="data.export">Export backup</button>
+    <button id="btnImport" class="btn ghost block" type="button" data-i18n="data.import">Import backup</button>
+    <input id="fileImport" type="file" accept="application/json,.json" hidden>
+  </div>
+  <div id="importBox" class="import-box" hidden>
+    <p id="importSummary"></p>
+    <div class="import-actions">
+      <button id="btnImportReplace" class="btn danger" type="button" data-i18n="data.replace">Replace current data</button>
+      <button id="btnImportMerge" class="btn primary" type="button" data-i18n="data.merge">Merge plans &amp; history</button>
+      <button id="btnImportCancel" class="btn ghost" type="button" data-i18n="common.cancel">Cancel</button>
+    </div>
+  </div>
+  <hr class="sep">
+  <button id="btnErase" class="btn subtle block" type="button" data-i18n="data.erase">Erase all data</button>
+  <p class="hint" data-i18n="data.stored"></p>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
