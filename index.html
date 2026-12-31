@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-wide-sched="side" data-schedule="1">
+<html lang="en" data-display="auto" data-layout="below" data-schedule="1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -207,6 +207,16 @@
       <input id="setAwake" type="checkbox" class="switch">
     </label>
   </div>
+  <div class="setting-grid">
+    <label class="field full">
+      <span data-i18n="settings.displayMode">Display mode</span>
+      <select id="setDisplayMode">
+        <option value="auto" data-i18n="mode.auto">Auto</option>
+        <option value="landscape" data-i18n="mode.landscape">Landscape (narrow)</option>
+        <option value="portrait" data-i18n="mode.portrait">Portrait (wide)</option>
+      </select>
+    </label>
+  </div>
   <h3 class="setting-title" data-i18n="settings.cues">Cues</h3>
   <div class="setting-list">
     <label class="switch-row">
@@ -256,15 +266,6 @@
     <label class="switch-row">
       <span data-i18n="settings.showSchedule">Schedule panel</span>
       <input id="setShowSchedule" type="checkbox" class="switch">
-    </label>
-  </div>
-  <div class="setting-grid">
-    <label class="field">
-      <span data-i18n="settings.wideSchedule">Schedule on wide screens</span>
-      <select id="setWideSchedule">
-        <option value="side" data-i18n="wide.side">Right side</option>
-        <option value="below" data-i18n="wide.below">Below the dial</option>
-      </select>
     </label>
   </div>
   <h3 class="setting-title" data-i18n="settings.customise">Customise</h3>

@@ -27,11 +27,11 @@
       'view.phase': 'Phase', 'view.cycle': 'Round',
       'settings.title': 'Settings', 'settings.basic': 'Basic', 'settings.sound': 'Sound', 'settings.vibrate': 'Vibration', 'settings.tick': 'Countdown cue', 'settings.awake': 'Keep screen on while running',
       'settings.cues': 'Cues', 'settings.cueMode': 'Cue style', 'settings.customise': 'Customise',
+      'settings.displayMode': 'Display mode', 'mode.auto': 'Auto', 'mode.landscape': 'Landscape (narrow)', 'mode.portrait': 'Portrait (wide)',
       'cue.tone': 'All tones', 'cue.voice': 'All voice (with 3-2-1)', 'cue.voiceCues': 'Phases by voice, countdown by tone', 'cue.toneCues': 'Phases by tone, countdown by voice',
       'settings.language': 'Language', 'settings.theme': 'Theme', 'settings.themeAuto': 'System', 'settings.themeLight': 'Light', 'settings.themeDark': 'Dark',
       'settings.display': 'On screen', 'settings.showCountdown': 'Countdown in the dial',
       'settings.showMeta': 'Next & total left', 'settings.showSchedule': 'Schedule panel',
-      'settings.wideSchedule': 'Schedule on wide screens', 'wide.side': 'Right side', 'wide.below': 'Below the dial',
       'settings.hourglass': 'Hourglass fill', 'settings.sand': 'Hourglass colour',
       'settings.sandCustom': 'Custom colour',
       'settings.colors': 'Activity colours', 'settings.colorsReset': 'Reset colours',
@@ -67,13 +67,13 @@
       'history.title': '记录', 'history.clear': '清空', 'history.empty': '还没有记录，完整做完一次训练会出现在这里。',
       'hotkeys': '空格：开始 / 暂停 · S：跳过 · R：重置 · V：切换视图',
       'view.phase': '单段', 'view.cycle': '整轮',
-      'settings.title': '设置', 'settings.basic': '基本设置', 'settings.sound': '声音', 'settings.vibrate': '震动', 'settings.tick': '倒计时提示', 'settings.awake': '运行时保持屏幕常亮',
+      'settings.title': '设置', 'settings.basic': '基本', 'settings.sound': '声音', 'settings.vibrate': '震动', 'settings.tick': '倒计时提示', 'settings.awake': '运行时保持屏幕常亮',
       'settings.cues': '提示', 'settings.cueMode': '提示方式', 'settings.customise': '自定义',
+      'settings.displayMode': '显示模式', 'mode.auto': '自动', 'mode.landscape': '横屏（窄屏）', 'mode.portrait': '竖屏（宽屏）',
       'cue.tone': '全提示音', 'cue.voice': '全语音（含 3、2、1）', 'cue.voiceCues': '活动语音 + 倒计时提示音', 'cue.toneCues': '活动提示音 + 倒计时语音',
       'settings.language': '语言', 'settings.theme': '主题', 'settings.themeAuto': '跟随系统', 'settings.themeLight': '浅色', 'settings.themeDark': '深色',
       'settings.display': '界面显示', 'settings.showCountdown': '表盘中间显示倒计时',
       'settings.showMeta': '下一段与总剩余', 'settings.showSchedule': '安排进度条',
-      'settings.wideSchedule': '宽屏时安排位置', 'wide.side': '右侧', 'wide.below': '表盘下方',
       'settings.hourglass': '表盘沙漏', 'settings.sand': '沙漏颜色',
       'settings.sandCustom': '自定义颜色',
       'settings.colors': '活动类型颜色', 'settings.colorsReset': '恢复默认颜色',
@@ -113,9 +113,10 @@
 
   /* ---------------- data ---------------- */
 
-  var DEFAULT_SETTINGS = { sound: true, cueMode: 'tone', vibrate: true, tickSeconds: 3, awake: true, showCountdown: true, showMeta: true, showSchedule: true, hourglass: true, sand: 'sand', colors: { prepare: '#8b5cf6', work: '#f97316', rest: '#0ea5e9', setRest: '#10b981' }, dialFont: 100, wideSchedule: 'side', lang: 'en', theme: 'auto', view: 'phase' };
+  var DEFAULT_SETTINGS = { sound: true, cueMode: 'tone', vibrate: true, tickSeconds: 3, awake: true, showCountdown: true, showMeta: true, showSchedule: true, hourglass: true, sand: 'sand', colors: { prepare: '#8b5cf6', work: '#f97316', rest: '#0ea5e9', setRest: '#10b981' }, dialFont: 100, displayMode: 'auto', lang: 'en', theme: 'auto', view: 'phase' };
 
   var CUE_MODES = ['tone', 'voice', 'voiceCues', 'toneCues'];
+  var DISPLAY_MODES = ['auto', 'landscape', 'portrait'];
   var ACTIVITY_KINDS = ['prepare', 'work', 'rest', 'setRest'];
 
   function cleanColors(input) {
@@ -180,7 +181,10 @@
     out.colors = cleanColors(input.colors);
     var df = input.dialFont;
     out.dialFont = (typeof df === 'number' && isFinite(df)) ? Math.max(70, Math.min(140, Math.round(df))) : DEFAULT_SETTINGS.dialFont;
-    out.wideSchedule = input.wideSchedule === 'below' ? 'below' : 'side';
+    // older backups stored the wide-screen choice as wideSchedule: side / below
+    if (DISPLAY_MODES.indexOf(input.displayMode) !== -1) out.displayMode = input.displayMode;
+    else if (input.wideSchedule === 'below') out.displayMode = 'portrait';
+    else out.displayMode = DEFAULT_SETTINGS.displayMode;
     out.lang = input.lang === 'zh' ? 'zh' : 'en';
     out.theme = (input.theme === 'light' || input.theme === 'dark') ? input.theme : 'auto';
     out.view = input.view === 'cycle' ? 'cycle' : 'phase';
@@ -272,7 +276,7 @@
     btnDeletePlan: $('btnDeletePlan'),
     dlgSettings: $('dlgSettings'),
     setSound: $('setSound'), setCueMode: $('setCueMode'), setVibrate: $('setVibrate'), setTick: $('setTick'), setAwake: $('setAwake'),
-    audioOptions: $('audioOptions'), setWideSchedule: $('setWideSchedule'),
+    audioOptions: $('audioOptions'), setDisplayMode: $('setDisplayMode'),
     setShowCountdown: $('setShowCountdown'), setShowMeta: $('setShowMeta'), setShowSchedule: $('setShowSchedule'), metaRow: $('metaRow'), scheduleSection: $('scheduleSection'),
     setHourglass: $('setHourglass'), setSand: $('setSand'), hourglass: $('hourglass'), hourglassFill: $('hourglassFill'),
     setTickCustom: $('setTickCustom'), tickCustomField: $('tickCustomField'), setSandCustom: $('setSandCustom'), sandCustomField: $('sandCustomField'),
@@ -1101,6 +1105,17 @@
     setHidden(el.dialFontCustomField, preset);
   }
 
+  /* Landscape layout (timer left, schedule right) is used when the window is at least 900px wide,
+     at least as wide as it is tall and at least 520px tall; displayMode can force either layout. */
+  var WIDE_MQ = window.matchMedia ? window.matchMedia('(min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 520px)') : null;
+
+  function applyLayout() {
+    var mode = state.data.settings.displayMode;
+    var wide = WIDE_MQ ? WIDE_MQ.matches : (window.innerWidth >= 900 && window.innerWidth >= window.innerHeight && window.innerHeight >= 520);
+    var side = mode === 'landscape' || (mode !== 'portrait' && wide);
+    document.documentElement.setAttribute('data-layout', side ? 'side' : 'below');
+  }
+
   function applyDisplay() {
     var s = state.data.settings;
     setHidden(el.timeText, !s.showCountdown);
@@ -1109,7 +1124,8 @@
     setHidden(el.hourglass, !s.hourglass);
     var root = document.documentElement;
     root.setAttribute('data-schedule', s.showSchedule ? '1' : '0');
-    root.setAttribute('data-wide-sched', s.wideSchedule === 'below' ? 'below' : 'side');
+    root.setAttribute('data-display', s.displayMode);
+    applyLayout();
   }
 
   /* The cue style and countdown pickers only matter while the master sound switch is on. */
@@ -1137,7 +1153,7 @@
     applyDial();
     syncDialUi();
     applyDisplay();
-    el.setWideSchedule.value = s.wideSchedule === 'below' ? 'below' : 'side';
+    el.setDisplayMode.value = s.displayMode;
     el.setLang.value = s.lang;
     el.setTheme.value = s.theme;
   }
@@ -1493,11 +1509,16 @@
       if (phaseVoice() || countdownVoice()) speak(t('speak.work')); else cue('work');
     }
   });
-  el.setWideSchedule.addEventListener('change', function () {
-    state.data.settings.wideSchedule = el.setWideSchedule.value === 'below' ? 'below' : 'side';
+  el.setDisplayMode.addEventListener('change', function () {
+    var v = el.setDisplayMode.value;
+    state.data.settings.displayMode = DISPLAY_MODES.indexOf(v) !== -1 ? v : 'auto';
     applyDisplay();
     saveData();
   });
+  if (WIDE_MQ) {
+    if (WIDE_MQ.addEventListener) WIDE_MQ.addEventListener('change', applyLayout);
+    else if (WIDE_MQ.addListener) WIDE_MQ.addListener(applyLayout);
+  }
   el.setSand.addEventListener('change', function () {
     var v = el.setSand.value;
     if (v === 'custom') {

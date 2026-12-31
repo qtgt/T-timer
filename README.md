@@ -18,7 +18,7 @@ The ring is split into three coloured phases — get ready, work, rest — and a
   - **Phase** — one arc for the current segment.
   - **Round** — the whole rep at once: every work/rest block is its own coloured arc with a marker travelling around the circle, plus the durations of the rep in the middle.
 - Hourglass: the dial face inside the ring is a soft fill that drains downward with the remaining time of the current segment. It uses its own sand colour — Sand, Slate, Mint, Rose or a custom colour — and the countdown digits and the T in the app logo are drawn in that same colour. The ring keeps the three phase colours.
-- **Schedule**: one row per rep, with that rep's activities inside as proportional coloured blocks. The current rep is pinned to the top of the list automatically; tap any block to jump straight to it. An overall progress bar and percentage sit above the rows. On narrow screens the schedule sits below the dial; on wide screens (at least 900 px wide, at least as wide as it is tall, and tall enough for the dial) it becomes a panel on the right that matches the timer card's height — this can be switched back to "below the dial" in Settings.
+- **Schedule**: one row per rep, with that rep's activities inside as proportional coloured blocks. The current rep is pinned to the top of the list automatically; tap any block to jump straight to it. An overall progress bar and percentage sit above the rows. A **Display mode** setting decides where the schedule goes: *Auto* (default) uses two columns — timer card on the left, schedule on the right at the same height — when the window is at least 900 px wide, at least as wide as it is tall and at least 520 px tall, and keeps the schedule below the dial otherwise; *Landscape (narrow)* always uses the two-column layout (compactly on narrow screens); *Portrait (wide)* always keeps the schedule below the dial.
 - Controls: start / pause / resume, skip, reset, restart. On the web: `Space` start or pause, `S` skip, `R` reset, `V` switch view.
 - Cues: one master **Sound** switch, then a **Cue style** dropdown decides which channel carries what:
   - *All tones* — phase changes and the countdown are tones.
@@ -30,7 +30,7 @@ The ring is split into three coloured phases — get ready, work, rest — and a
 
 **Plans & settings**
 - Plans live in their own sheet, behind the timer: create, edit, delete, switch. Switching while a session is active asks first.
-- Settings are grouped from top to bottom: **Basic** (language, theme, keep screen on), **Cues** (sound, vibration, cue style, countdown cue), **On screen** (countdown digits, "Next / Total left" row, schedule panel, schedule position on wide screens), **Customise** (hourglass fill and colour, activity colours, dial font size), and finally **Backup & restore**.
+- Settings are grouped from top to bottom: **Basic** (language, theme, keep screen on, display mode), **Cues** (sound, vibration, cue style, countdown cue), **On screen** (countdown digits, "Next / Total left" row, schedule panel), **Customise** (hourglass fill and colour, activity colours, dial font size), and finally **Backup & restore**.
 - Dropdowns follow one pattern: Off, a few presets, then Custom — the countdown cue offers Off / 3 / 5 / 10 seconds / custom seconds, the hourglass colour offers Sand / Slate / Mint / Rose / custom colour, the dial font size offers Small / Standard / Large / Extra large / custom percent (70–140 %).
 - **Activity colours**: the colours of Get ready, Work, Rest and Set rest are editable; they recolour the ring, badges, buttons, cycle arcs and schedule blocks together, and "Reset colours" restores the defaults.
 - **Dial font size** scales all three text layers inside the dial together: the big countdown digits, the small activity durations in Round view (with their labels), and the hint text under the digits. Digits are sized relative to the dial, so even the largest setting stays inside the ring.
@@ -55,7 +55,7 @@ The ring is split into three coloured phases — get ready, work, rest — and a
       "showCountdown": true, "showMeta": true, "showSchedule": true,
       "hourglass": true, "sand": "sand",
       "colors": { "prepare": "#8b5cf6", "work": "#f97316", "rest": "#0ea5e9", "setRest": "#10b981" },
-      "dialFont": 100, "wideSchedule": "side",
+      "dialFont": 100, "displayMode": "auto",
       "lang": "en", "theme": "auto", "view": "phase"
     },
     "plans": [
@@ -75,8 +75,8 @@ Times are in seconds. Unknown fields are ignored, missing fields fall back to de
 - `sand` is `sand`, `slate`, `mint`, `rose` or a `#rrggbb` custom colour.
 - `colors` holds the activity colours as `#rrggbb` (missing or invalid entries fall back to the defaults above).
 - `dialFont` is the dial font scale in percent (70–140, 100 = standard).
-- `wideSchedule` is `side` (schedule on the right on wide screens) or `below`.
-- Backups from earlier versions that stored `sound` / `voice` as two separate switches and a boolean `tick` are still accepted: `voice: true` becomes `cueMode: "voiceCues"`, and `tick: true/false` becomes `tickSeconds: 3/0`.
+- `displayMode` is `auto`, `landscape` or `portrait` (see Display mode above).
+- Backups from earlier versions that stored `sound` / `voice` as two separate switches and a boolean `tick` are still accepted: `voice: true` becomes `cueMode: "voiceCues"`, and `tick: true/false` becomes `tickSeconds: 3/0`. An older `wideSchedule: "below"` becomes `displayMode: "portrait"`; any other old value becomes `auto`.
 
 ## Web app
 
@@ -90,7 +90,7 @@ python -m http.server 8123
 
 - State is stored in `localStorage` under `t-timer.data.v1`.
 - `manifest.webmanifest` + `sw.js` make it installable and usable offline; the service worker only registers over http(s).
-- Layout adapts from small phones (ring and schedule scale to the viewport, landscape phones switch to a compact side-by-side layout) up to desktop widths. When the window is at least 900 px wide, at least as wide as it is tall and at least 520 px tall, the stage turns into two columns with the schedule on the right (toggleable to "below the dial" in Settings).
+- Layout adapts from small phones (ring and schedule scale to the viewport) up to desktop widths. With the default *Auto* display mode the stage turns into two columns — timer card on the left, schedule on the right at matching height — when the window is at least 900 px wide, at least as wide as it is tall and at least 520 px tall; *Landscape (narrow)* forces the two-column layout (with a compact variant on screens under 900 px) and *Portrait (wide)* forces a single column with the schedule below the dial. With the schedule panel hidden the stage is always a single column.
 
 ## Android app
 
@@ -135,7 +135,10 @@ To keep the interface consistent, both the web app and the Android app use the s
 | The whole circular timer face (ring + interior) | dial | 表盘 |
 | The coloured circular band | ring | 圆环 |
 | The fill inside the dial that drains downward | hourglass | 沙漏 |
-| The rep-by-rep progress list (below the dial, or on the right on wide screens) | schedule | 安排 |
+| The rep-by-rep progress list (below the dial, or on the right in landscape display mode) | schedule | 安排 |
+| Where the schedule sits: Auto, two columns, or below the dial | display mode | 显示模式 |
+| The two-column layout (timer card left, schedule right) | Landscape (narrow) | 横屏（窄屏） |
+| The single-column layout (schedule below the dial) | Portrait (wide) | 竖屏（宽屏） |
 | The colours of get ready, work, rest and set rest | activity colours | 活动类型颜色 |
 | Size of the big time, the small activity times and the hint text in the dial | dial font size | 表盘字体大小 |
 | The seconds before a phase ends when the countdown plays | countdown cue | 倒计时提示 |
@@ -169,7 +172,7 @@ MIT — see [LICENSE](LICENSE).
   - **单段**：只显示当前阶段的进度弧。
   - **整轮**：一整个 rep 一起显示，每个训练/休息块各占一段彩色圆弧，圆点沿圆环移动，中间显示本轮各阶段时长。
 - 沙漏：圆环内部的表盘是一层柔和的填充，随当前阶段剩余时间向下退去。它使用单独的沙色（沙金、雾灰、薄荷、玫瑰四选一，也可自定义颜色），倒计时数字与应用左上角图标的 T 都使用同一种沙色；圆环仍保持三个阶段颜色。
-- **安排**：每个 rep 一行，行内按比例展示该 rep 的活动色块；当前 rep 会自动滚动置顶；点击任意色块可直接跳转；上方有总进度条与百分比。窄屏时安排在表盘下方；宽屏（窗口至少 900 px 宽、宽度不小于高度、且高度足以放下表盘）时变成右侧面板，与计时卡片等高，可在设置里切回“表盘下方”。
+- **安排**：每个 rep 一行，行内按比例展示该 rep 的活动色块；当前 rep 会自动滚动置顶；点击任意色块可直接跳转；上方有总进度条与百分比。**显示模式**决定安排的位置：*自动*（默认）在窗口至少 900 px 宽、宽度不小于高度且高度至少 520 px 时变为两栏——计时卡片在左、安排在右且两者等高，否则安排在表盘下方；*横屏（窄屏）*始终使用两栏布局（窄屏下自动收紧间距）；*竖屏（宽屏）*始终单栏、安排在表盘下方。
 - 控制：开始/暂停/继续、跳过、重置、再来一次。网页版快捷键：`空格` 开始或暂停、`S` 跳过、`R` 重置、`V` 切换视图。
 - 提示：最上面是总**声音**开关，下面的**提示方式**下拉决定阶段切换和倒计时分别由哪个通道承担：
   - *全提示音*：阶段切换与倒计时都用提示音。
@@ -181,7 +184,7 @@ MIT — see [LICENSE](LICENSE).
 
 **方案与设置**
 - 方案放在独立的后台弹层：新建、编辑、删除、切换；计时进行中切换会先确认。
-- 设置从上到下依次分组：**基本设置**（语言、主题、运行时保持屏幕常亮）、**提示**（声音、震动、提示方式、倒计时提示）、**界面显示**（表盘中间的倒计时、下一段/总剩余、安排进度条、宽屏时安排位置）、**自定义**（表盘沙漏及颜色、活动类型颜色、表盘字体大小），最后是**备份与还原**。
+- 设置从上到下依次分组：**基本**（语言、主题、运行时保持屏幕常亮、显示模式）、**提示**（声音、震动、提示方式、倒计时提示）、**界面显示**（表盘中间的倒计时、下一段/总剩余、安排进度条）、**自定义**（表盘沙漏及颜色、活动类型颜色、表盘字体大小），最后是**备份与还原**。
 - 下拉选项遵循同一套形式：关闭、几个预设、再加自定义——倒计时提示是 关闭 / 3 秒 / 5 秒 / 10 秒 / 自定义秒数，沙漏颜色是 沙金 / 雾灰 / 薄荷 / 玫瑰 / 自定义颜色，表盘字体大小是 小 / 标准 / 大 / 特大 / 自定义比例（70–140 %）。
 - **活动类型颜色**：准备、训练、休息、组间休息四种颜色都可修改，圆环、徽标、按钮、整轮圆弧和安排色块会一起换色；“恢复默认颜色”可一键还原。
 - **表盘字体大小**同时缩放表盘内的三层文字：大字（倒计时）、小字（整轮视图里的活动时长及其标签）和提示文字（数字下方的阶段名）；大字按表盘自身尺寸计算，调到最大也不会溢出圆环。
@@ -193,9 +196,9 @@ MIT — see [LICENSE](LICENSE).
 - 清空全部数据会恢复初始方案并保留偏好设置。
 - 网页版与 Android 版中承载导出、导入、清空的页面统一叫“备份与还原”。
 
-备份文件结构见上方 JSON 示例（时间单位为秒；未知字段忽略，缺失字段取默认值，`app` 不是 `T-timer` 的文件会被拒绝）。`sound` 是总声音开关，`cueMode` 取 `tone` / `voice` / `voiceCues` / `toneCues`；`tickSeconds` 为倒计时提示窗口（0 为关闭，其余 1–60）；`sand` 为 `sand` / `slate` / `mint` / `rose` 或 `#rrggbb` 自定义色；`colors` 存四种活动类型颜色的 `#rrggbb`（缺失或非法时回退默认值）；`dialFont` 为表盘字体比例（70–140，100 为标准）；`wideSchedule` 为 `side`（宽屏时在右侧）或 `below`。旧版本把 `sound` / `voice` 存成两个独立开关、`tick` 存成布尔值的备份仍可导入：`voice: true` 转为 `cueMode: "voiceCues"`，`tick: true/false` 转为 `tickSeconds: 3/0`。
+备份文件结构见上方 JSON 示例（时间单位为秒；未知字段忽略，缺失字段取默认值，`app` 不是 `T-timer` 的文件会被拒绝）。`sound` 是总声音开关，`cueMode` 取 `tone` / `voice` / `voiceCues` / `toneCues`；`tickSeconds` 为倒计时提示窗口（0 为关闭，其余 1–60）；`sand` 为 `sand` / `slate` / `mint` / `rose` 或 `#rrggbb` 自定义色；`colors` 存四种活动类型颜色的 `#rrggbb`（缺失或非法时回退默认值）；`dialFont` 为表盘字体比例（70–140，100 为标准）；`displayMode` 取 `auto` / `landscape` / `portrait`（含义见上文“显示模式”）。旧版本把 `sound` / `voice` 存成两个独立开关、`tick` 存成布尔值的备份仍可导入：`voice: true` 转为 `cueMode: "voiceCues"`，`tick: true/false` 转为 `tickSeconds: 3/0`；旧的 `wideSchedule: "below"` 转为 `displayMode: "portrait"`，其余旧值转为 `auto`。
 
-用词约定：整个圆形计时面叫**表盘**，彩色圆环带叫**圆环**，表盘内向下退去的填充叫**沙漏**，按 rep 分行的进度列表叫**安排**（窄屏在表盘下方，宽屏默认在右侧），准备/训练/休息/组间休息的颜色叫**活动类型颜色**，表盘内大字（倒计时）、小字（整轮视图的活动时长）和提示文字（阶段名）的大小叫**表盘字体大小**，结束前几秒开始响的提示叫**倒计时提示**，阶段切换与倒计时由提示音还是语音承担叫**提示方式**，训练模板叫**方案**，完成后的记录叫**记录**，导出/导入/清空所在的页面叫**备份与还原**，两种表盘视图叫**单段**与**整轮**。
+用词约定：整个圆形计时面叫**表盘**，彩色圆环带叫**圆环**，表盘内向下退去的填充叫**沙漏**，按 rep 分行的进度列表叫**安排**（单栏时在表盘下方，横屏显示模式下在右侧），决定安排位置的设置叫**显示模式**（自动 / 横屏（窄屏）/ 竖屏（宽屏）），准备/训练/休息/组间休息的颜色叫**活动类型颜色**，表盘内大字（倒计时）、小字（整轮视图的活动时长）和提示文字（阶段名）的大小叫**表盘字体大小**，结束前几秒开始响的提示叫**倒计时提示**，阶段切换与倒计时由提示音还是语音承担叫**提示方式**，训练模板叫**方案**，完成后的记录叫**记录**，导出/导入/清空所在的页面叫**备份与还原**，两种表盘视图叫**单段**与**整轮**。
 
 ### 网页版
 
@@ -206,7 +209,7 @@ python -m http.server 8123
 # 打开 http://127.0.0.1:8123/
 ```
 
-数据保存在 `localStorage` 的 `t-timer.data.v1`；`manifest.webmanifest` 与 `sw.js` 让它可以安装并离线使用（Service Worker 仅在 http(s) 下注册）；布局会自动适配小屏手机、横屏与桌面宽度：窗口至少 900 px 宽、宽度不小于高度且高度至少 520 px 时，主区域变为两栏，安排在右侧（可在设置里改为“表盘下方”）。
+数据保存在 `localStorage` 的 `t-timer.data.v1`；`manifest.webmanifest` 与 `sw.js` 让它可以安装并离线使用（Service Worker 仅在 http(s) 下注册）；布局会自动适配小屏手机与桌面宽度：默认的*自动*显示模式在窗口至少 900 px 宽、宽度不小于高度且高度至少 520 px 时，主区域变为两栏——计时卡片在左、安排在右且等高；*横屏（窄屏）*强制两栏（屏幕宽度不足 900 px 时使用紧凑样式）；*竖屏（宽屏）*强制单栏、安排在表盘下方；关闭安排进度条时始终为单栏。
 
 ### Android 版
 
