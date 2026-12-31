@@ -25,12 +25,18 @@
       'history.title': 'History', 'history.clear': 'Clear', 'history.empty': 'No sessions yet. Finished workouts show up here.',
       'hotkeys': 'Space: start / pause · S: skip · R: reset · V: switch view',
       'view.phase': 'Phase', 'view.cycle': 'Round',
-      'settings.title': 'Settings', 'settings.sound': 'Sound cues', 'settings.voice': 'Voice prompts', 'settings.vibrate': 'Vibration', 'settings.tick': 'Tick in the last 3 seconds', 'settings.awake': 'Keep screen on while running',
+      'settings.title': 'Settings', 'settings.sound': 'Sound', 'settings.vibrate': 'Vibration', 'settings.tick': 'Countdown cue', 'settings.awake': 'Keep screen on while running',
+      'settings.cues': 'Cues', 'settings.cueMode': 'Cue style', 'settings.customise': 'Customise',
+      'cue.tone': 'All tones', 'cue.voice': 'All voice (with 3-2-1)', 'cue.voiceCues': 'Phases by voice, countdown by tone', 'cue.toneCues': 'Phases by tone, countdown by voice',
       'settings.language': 'Language', 'settings.theme': 'Theme', 'settings.themeAuto': 'System', 'settings.themeLight': 'Light', 'settings.themeDark': 'Dark',
       'settings.display': 'On screen', 'settings.showCountdown': 'Countdown in the dial',
-      'settings.showMeta': 'Next & total left', 'settings.showSchedule': 'Schedule below the dial',
+      'settings.showMeta': 'Next & total left', 'settings.showSchedule': 'Schedule panel',
+      'settings.wideSchedule': 'Schedule on wide screens', 'wide.side': 'Right side', 'wide.below': 'Below the dial',
       'settings.hourglass': 'Hourglass fill', 'settings.sand': 'Hourglass colour',
-      'sand.sand': 'Sand', 'sand.slate': 'Slate', 'sand.mint': 'Mint', 'sand.rose': 'Rose',
+      'settings.sandCustom': 'Custom colour',
+      'sand.sand': 'Sand', 'sand.slate': 'Slate', 'sand.mint': 'Mint', 'sand.rose': 'Rose', 'sand.custom': 'Custom…',
+      'tick.off': 'Off', 'tick.3': '3 seconds', 'tick.5': '5 seconds', 'tick.10': '10 seconds',
+      'tick.custom': 'Custom…', 'tick.customLabel': 'Seconds before the end',
       'data.button': 'Backup', 'data.open': 'Backup & restore', 'data.title': 'Backup & restore', 'data.export': 'Export backup', 'data.import': 'Import backup', 'data.replace': 'Replace current data', 'data.merge': 'Merge plans & history',
       'data.erase': 'Erase all data', 'data.stats': '{plans} plans · {sessions} sessions', 'data.stored': 'Everything is kept in this browser. Export a backup before clearing site data or moving to another device.',
       'data.preview': 'This backup contains {plans} plans and {sessions} sessions, exported {date}.',
@@ -57,12 +63,18 @@
       'history.title': '记录', 'history.clear': '清空', 'history.empty': '还没有记录，完整做完一次训练会出现在这里。',
       'hotkeys': '空格：开始 / 暂停 · S：跳过 · R：重置 · V：切换视图',
       'view.phase': '单段', 'view.cycle': '整轮',
-      'settings.title': '设置', 'settings.sound': '提示音', 'settings.voice': '语音口令', 'settings.vibrate': '震动', 'settings.tick': '最后 3 秒滴答', 'settings.awake': '运行时保持屏幕常亮',
+      'settings.title': '设置', 'settings.sound': '声音', 'settings.vibrate': '震动', 'settings.tick': '倒计时提示', 'settings.awake': '运行时保持屏幕常亮',
+      'settings.cues': '提示', 'settings.cueMode': '提示方式', 'settings.customise': '自定义',
+      'cue.tone': '全提示音', 'cue.voice': '全语音（含 3、2、1）', 'cue.voiceCues': '活动语音 + 倒计时提示音', 'cue.toneCues': '活动提示音 + 倒计时语音',
       'settings.language': '语言', 'settings.theme': '主题', 'settings.themeAuto': '跟随系统', 'settings.themeLight': '浅色', 'settings.themeDark': '深色',
       'settings.display': '界面显示', 'settings.showCountdown': '表盘中间显示倒计时',
-      'settings.showMeta': '下一段与总剩余', 'settings.showSchedule': '表盘下方的安排',
+      'settings.showMeta': '下一段与总剩余', 'settings.showSchedule': '安排进度条',
+      'settings.wideSchedule': '宽屏时安排位置', 'wide.side': '右侧', 'wide.below': '表盘下方',
       'settings.hourglass': '表盘沙漏', 'settings.sand': '沙漏颜色',
-      'sand.sand': '沙金', 'sand.slate': '雾灰', 'sand.mint': '薄荷', 'sand.rose': '玫瑰',
+      'settings.sandCustom': '自定义颜色',
+      'sand.sand': '沙金', 'sand.slate': '雾灰', 'sand.mint': '薄荷', 'sand.rose': '玫瑰', 'sand.custom': '自定义…',
+      'tick.off': '关闭', 'tick.3': '3 秒', 'tick.5': '5 秒', 'tick.10': '10 秒',
+      'tick.custom': '自定义…', 'tick.customLabel': '结束前秒数',
       'data.button': '备份', 'data.open': '备份与还原', 'data.title': '备份与还原', 'data.export': '导出备份', 'data.import': '导入备份', 'data.replace': '替换现有数据', 'data.merge': '合并方案和记录',
       'data.erase': '清空全部数据', 'data.stats': '{plans} 个方案 · {sessions} 条记录', 'data.stored': '数据存在当前浏览器里。清站点数据或换设备之前先导出备份。',
       'data.preview': '这份备份包含 {plans} 个方案、{sessions} 条记录，导出于 {date}。',
@@ -93,7 +105,9 @@
 
   /* ---------------- data ---------------- */
 
-  var DEFAULT_SETTINGS = { sound: true, voice: false, vibrate: true, tick: true, awake: true, showCountdown: true, showMeta: true, showSchedule: true, hourglass: true, sand: 'sand', lang: 'en', theme: 'auto', view: 'phase' };
+  var DEFAULT_SETTINGS = { sound: true, cueMode: 'tone', vibrate: true, tickSeconds: 3, awake: true, showCountdown: true, showMeta: true, showSchedule: true, hourglass: true, sand: 'sand', wideSchedule: 'side', lang: 'en', theme: 'auto', view: 'phase' };
+
+  var CUE_MODES = ['tone', 'voice', 'voiceCues', 'toneCues'];
 
   function defaultPlans(l) {
     var names = (I18N[l] || I18N.en).defaults;
@@ -111,19 +125,39 @@
     });
   }
 
+  function cleanSand(v) {
+    if (v === 'sand' || v === 'slate' || v === 'mint' || v === 'rose') return v;
+    if (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v)) return v.toLowerCase();
+    return 'sand';
+  }
+
   function sanitizeSettings(input) {
     input = input || {};
     var out = {};
-    out.sound = typeof input.sound === 'boolean' ? input.sound : DEFAULT_SETTINGS.sound;
-    out.voice = typeof input.voice === 'boolean' ? input.voice : DEFAULT_SETTINGS.voice;
+    var legacySound = typeof input.sound === 'boolean' ? input.sound : null;
+    var legacyVoice = typeof input.voice === 'boolean' ? input.voice : null;
+    if (CUE_MODES.indexOf(input.cueMode) !== -1) {
+      out.cueMode = input.cueMode;
+      out.sound = legacySound !== null ? legacySound : DEFAULT_SETTINGS.sound;
+    } else if (legacyVoice === true) {
+      // older backups kept "sound cues" and "voice prompts" as two separate switches
+      out.sound = true;
+      out.cueMode = 'voiceCues';
+    } else {
+      out.sound = legacySound !== null ? legacySound : DEFAULT_SETTINGS.sound;
+      out.cueMode = 'tone';
+    }
     out.vibrate = typeof input.vibrate === 'boolean' ? input.vibrate : DEFAULT_SETTINGS.vibrate;
-    out.tick = typeof input.tick === 'boolean' ? input.tick : DEFAULT_SETTINGS.tick;
+    var ts = input.tickSeconds;
+    if (typeof ts !== 'number' || !isFinite(ts)) ts = (typeof input.tick === 'boolean') ? (input.tick ? 3 : 0) : DEFAULT_SETTINGS.tickSeconds;
+    out.tickSeconds = Math.max(0, Math.min(60, Math.round(ts)));
     out.awake = typeof input.awake === 'boolean' ? input.awake : DEFAULT_SETTINGS.awake;
     out.showCountdown = typeof input.showCountdown === 'boolean' ? input.showCountdown : DEFAULT_SETTINGS.showCountdown;
     out.showMeta = typeof input.showMeta === 'boolean' ? input.showMeta : DEFAULT_SETTINGS.showMeta;
     out.showSchedule = typeof input.showSchedule === 'boolean' ? input.showSchedule : DEFAULT_SETTINGS.showSchedule;
     out.hourglass = typeof input.hourglass === 'boolean' ? input.hourglass : DEFAULT_SETTINGS.hourglass;
-    out.sand = (input.sand === 'slate' || input.sand === 'mint' || input.sand === 'rose') ? input.sand : 'sand';
+    out.sand = cleanSand(input.sand);
+    out.wideSchedule = input.wideSchedule === 'below' ? 'below' : 'side';
     out.lang = input.lang === 'zh' ? 'zh' : 'en';
     out.theme = (input.theme === 'light' || input.theme === 'dark') ? input.theme : 'auto';
     out.view = input.view === 'cycle' ? 'cycle' : 'phase';
@@ -214,9 +248,11 @@
     pfRounds: $('pfRounds'), pfSets: $('pfSets'), pfSetRest: $('pfSetRest'), pfTotal: $('pfTotal'),
     btnDeletePlan: $('btnDeletePlan'),
     dlgSettings: $('dlgSettings'),
-    setSound: $('setSound'), setVoice: $('setVoice'), setVibrate: $('setVibrate'), setTick: $('setTick'), setAwake: $('setAwake'),
+    setSound: $('setSound'), setCueMode: $('setCueMode'), setVibrate: $('setVibrate'), setTick: $('setTick'), setAwake: $('setAwake'),
+    audioOptions: $('audioOptions'), setWideSchedule: $('setWideSchedule'),
     setShowCountdown: $('setShowCountdown'), setShowMeta: $('setShowMeta'), setShowSchedule: $('setShowSchedule'), metaRow: $('metaRow'), scheduleSection: $('scheduleSection'),
     setHourglass: $('setHourglass'), setSand: $('setSand'), hourglass: $('hourglass'), hourglassFill: $('hourglassFill'),
+    setTickCustom: $('setTickCustom'), tickCustomField: $('tickCustomField'), setSandCustom: $('setSandCustom'), sandCustomField: $('sandCustomField'),
     setLang: $('setLang'), setTheme: $('setTheme'),
     dlgData: $('dlgData'), dataStats: $('dataStats'), btnExport: $('btnExport'), btnImport: $('btnImport'),
     fileImport: $('fileImport'), importBox: $('importBox'), importSummary: $('importSummary'),
@@ -239,6 +275,12 @@
     }
     return audioCtx;
   }
+
+  /* Cue style: which channel carries phase changes and which carries the countdown. */
+  function phaseTone() { var m = state.data.settings.cueMode; return m === 'tone' || m === 'toneCues'; }
+  function phaseVoice() { var m = state.data.settings.cueMode; return m === 'voice' || m === 'voiceCues'; }
+  function countdownTone() { var m = state.data.settings.cueMode; return m === 'tone' || m === 'voiceCues'; }
+  function countdownVoice() { var m = state.data.settings.cueMode; return m === 'voice' || m === 'toneCues'; }
 
   function tone(freq, dur, delay, type, vol) {
     if (!state.data.settings.sound) return;
@@ -269,7 +311,7 @@
   }
 
   function tickTone() {
-    if (!state.data.settings.tick) return;
+    if (!state.data.settings.sound || !(state.data.settings.tickSeconds > 0)) return;
     var ctx = ensureAudio();
     if (!ctx) return;
     try {
@@ -289,7 +331,7 @@
   }
 
   function speak(text) {
-    if (!state.data.settings.voice) return;
+    if (!state.data.settings.sound) return;
     if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
     try {
       var u = new SpeechSynthesisUtterance(text);
@@ -308,12 +350,18 @@
   }
 
   function feedback(kind) {
-    cue(kind);
-    speak(t('speak.' + kind));
+    if (phaseTone()) cue(kind);
+    if (phaseVoice()) speak(t('speak.' + kind));
     if (kind === 'work') vibrate([120, 60, 120]);
     else if (kind === 'done') vibrate([160, 80, 160, 80, 260]);
     else if (kind === 'setRest') vibrate([90, 60, 90]);
     else vibrate([70]);
+  }
+
+  /* One countdown step: either the tick tone, the spoken number, or both depending on the cue style. */
+  function countdownCue(sec) {
+    if (countdownTone()) tickTone();
+    if (countdownVoice()) speak(String(sec));
   }
 
   /* ---------------- screen wake lock ---------------- */
@@ -400,11 +448,11 @@
     if (res.changed) {
       lastTickSecond = null;
       feedback(snap.segment.kind);
-    } else if (state.data.settings.tick && snap.segment.duration >= 4 && snap.remainingMs <= 3000) {
+    } else if (state.data.settings.tickSeconds > 0 && snap.segment.duration > state.data.settings.tickSeconds && snap.remainingMs <= state.data.settings.tickSeconds * 1000) {
       var sec = Math.ceil(snap.remainingMs / 1000);
       if (sec !== lastTickSecond) {
         lastTickSecond = sec;
-        tickTone();
+        countdownCue(sec);
       }
     }
     renderSnapshot(snap);
@@ -971,7 +1019,33 @@
   /* Countdown digits, hourglass fill and the T in the brand mark share one sand colour. */
   function applySand() {
     var sand = state.data.settings.sand;
-    document.documentElement.setAttribute('data-sand', (sand === 'slate' || sand === 'mint' || sand === 'rose') ? sand : 'sand');
+    var root = document.documentElement;
+    var custom = sand.charAt(0) === '#';
+    if (custom) {
+      root.setAttribute('data-sand', 'custom');
+      root.style.setProperty('--sand-custom', sand);
+      el.setSand.value = 'custom';
+      el.setSandCustom.value = sand;
+    } else {
+      root.setAttribute('data-sand', sand);
+      root.style.removeProperty('--sand-custom');
+      el.setSand.value = sand;
+    }
+    setHidden(el.sandCustomField, !custom);
+  }
+
+  function syncTickUi() {
+    var ts = state.data.settings.tickSeconds;
+    var preset = (ts === 0 || ts === 3 || ts === 5 || ts === 10);
+    el.setTick.value = preset ? String(ts) : 'custom';
+    el.setTickCustom.value = String(ts > 0 ? ts : 3);
+    setHidden(el.tickCustomField, preset);
+  }
+
+  function clampTick(v) {
+    var n = parseInt(v, 10);
+    if (!isFinite(n)) n = 3;
+    return Math.max(1, Math.min(60, n));
   }
 
   function applyDisplay() {
@@ -980,22 +1054,35 @@
     setHidden(el.metaRow, !s.showMeta);
     setHidden(el.scheduleSection, !s.showSchedule);
     setHidden(el.hourglass, !s.hourglass);
+    var root = document.documentElement;
+    root.setAttribute('data-schedule', s.showSchedule ? '1' : '0');
+    root.setAttribute('data-wide-sched', s.wideSchedule === 'below' ? 'below' : 'side');
+  }
+
+  /* The cue style and countdown pickers only matter while the master sound switch is on. */
+  function syncAudioUi() {
+    var s = state.data.settings;
+    el.setCueMode.value = s.cueMode;
+    el.setCueMode.disabled = !s.sound;
+    el.setTick.disabled = !s.sound;
+    el.setTickCustom.disabled = !s.sound;
+    el.audioOptions.classList.toggle('off', !s.sound);
   }
 
   function syncSettingsInputs() {
     var s = state.data.settings;
     el.setSound.checked = s.sound;
-    el.setVoice.checked = s.voice;
     el.setVibrate.checked = s.vibrate;
-    el.setTick.checked = s.tick;
     el.setAwake.checked = s.awake;
     el.setShowCountdown.checked = s.showCountdown;
     el.setShowMeta.checked = s.showMeta;
     el.setShowSchedule.checked = s.showSchedule;
     el.setHourglass.checked = s.hourglass;
-    el.setSand.value = s.sand;
     applySand();
+    syncTickUi();
+    syncAudioUi();
     applyDisplay();
+    el.setWideSchedule.value = s.wideSchedule === 'below' ? 'below' : 'side';
     el.setLang.value = s.lang;
     el.setTheme.value = s.theme;
   }
@@ -1336,17 +1423,63 @@
     });
   }
 
-  bindSetting(el.setSound, 'sound');
-  bindSetting(el.setVoice, 'voice', function () { if (el.setVoice.checked) speak(t('speak.work')); });
+  bindSetting(el.setSound, 'sound', syncAudioUi);
   bindSetting(el.setVibrate, 'vibrate');
-  bindSetting(el.setTick, 'tick');
   bindSetting(el.setShowCountdown, 'showCountdown', applyDisplay);
   bindSetting(el.setShowMeta, 'showMeta', applyDisplay);
   bindSetting(el.setShowSchedule, 'showSchedule', applyDisplay);
   bindSetting(el.setHourglass, 'hourglass', applyDisplay);
+  el.setCueMode.addEventListener('change', function () {
+    var v = el.setCueMode.value;
+    state.data.settings.cueMode = CUE_MODES.indexOf(v) !== -1 ? v : 'tone';
+    syncAudioUi();
+    saveData();
+    if (state.data.settings.sound) {
+      if (phaseVoice() || countdownVoice()) speak(t('speak.work')); else cue('work');
+    }
+  });
+  el.setWideSchedule.addEventListener('change', function () {
+    state.data.settings.wideSchedule = el.setWideSchedule.value === 'below' ? 'below' : 'side';
+    applyDisplay();
+    saveData();
+  });
   el.setSand.addEventListener('change', function () {
-    state.data.settings.sand = el.setSand.value;
+    var v = el.setSand.value;
+    if (v === 'custom') {
+      var hex = el.setSandCustom.value;
+      state.data.settings.sand = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex.toLowerCase() : '#f5c04a';
+    } else {
+      state.data.settings.sand = cleanSand(v);
+    }
     applySand();
+    saveData();
+  });
+  el.setSandCustom.addEventListener('input', function () {
+    if (!/^#[0-9a-fA-F]{6}$/.test(el.setSandCustom.value)) return;
+    state.data.settings.sand = el.setSandCustom.value.toLowerCase();
+    applySand();
+    saveData();
+  });
+  el.setTick.addEventListener('change', function () {
+    var v = el.setTick.value;
+    if (v === 'custom') {
+      state.data.settings.tickSeconds = clampTick(el.setTickCustom.value);
+      setHidden(el.tickCustomField, false);
+      el.setTickCustom.value = String(state.data.settings.tickSeconds);
+    } else {
+      state.data.settings.tickSeconds = parseInt(v, 10) || 0;
+      setHidden(el.tickCustomField, true);
+    }
+    saveData();
+  });
+  el.setTickCustom.addEventListener('input', function () {
+    if (el.setTickCustom.value === '') return;
+    state.data.settings.tickSeconds = clampTick(el.setTickCustom.value);
+    saveData();
+  });
+  el.setTickCustom.addEventListener('change', function () {
+    state.data.settings.tickSeconds = clampTick(el.setTickCustom.value);
+    el.setTickCustom.value = String(state.data.settings.tickSeconds);
     saveData();
   });
   bindSetting(el.setAwake, 'awake', function () {

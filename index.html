@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-wide-sched="side" data-schedule="1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -97,12 +97,14 @@
     </section>
 
     <section id="scheduleSection" class="schedule" aria-label="Schedule">
-      <div class="schedule-head">
-        <span data-i18n="schedule.title">Schedule</span>
-        <span id="schedulePercent" class="schedule-percent">0%</span>
+      <div class="schedule-panel">
+        <div class="schedule-head">
+          <span data-i18n="schedule.title">Schedule</span>
+          <span id="schedulePercent" class="schedule-percent">0%</span>
+        </div>
+        <div class="overall-bar"><div id="overallFill" class="overall-fill"></div></div>
+        <div id="scheduleStrip" class="schedule-strip"></div>
       </div>
-      <div class="overall-bar"><div id="overallFill" class="overall-fill"></div></div>
-      <div id="scheduleStrip" class="schedule-strip"></div>
     </section>
 
     <p class="hotkeys" data-i18n="hotkeys"></p>
@@ -181,58 +183,6 @@
     <h2 data-i18n="settings.title">Settings</h2>
     <button type="button" class="icon-btn close" data-close="dlgSettings" aria-label="Close">✕</button>
   </div>
-  <div class="setting-list">
-    <label class="switch-row">
-      <span data-i18n="settings.sound">Sound cues</span>
-      <input id="setSound" type="checkbox" class="switch">
-    </label>
-    <label class="switch-row">
-      <span data-i18n="settings.voice">Voice prompts</span>
-      <input id="setVoice" type="checkbox" class="switch">
-    </label>
-    <label class="switch-row">
-      <span data-i18n="settings.vibrate">Vibration</span>
-      <input id="setVibrate" type="checkbox" class="switch">
-    </label>
-    <label class="switch-row">
-      <span data-i18n="settings.tick">Tick in the last 3 seconds</span>
-      <input id="setTick" type="checkbox" class="switch">
-    </label>
-    <label class="switch-row">
-      <span data-i18n="settings.awake">Keep screen on while running</span>
-      <input id="setAwake" type="checkbox" class="switch">
-    </label>
-  </div>
-  <h3 class="setting-title" data-i18n="settings.display">On screen</h3>
-  <div class="setting-list">
-    <label class="switch-row">
-      <span data-i18n="settings.showCountdown">Countdown in the dial</span>
-      <input id="setShowCountdown" type="checkbox" class="switch">
-    </label>
-    <label class="switch-row">
-      <span data-i18n="settings.showMeta">Next &amp; total left</span>
-      <input id="setShowMeta" type="checkbox" class="switch">
-    </label>
-    <label class="switch-row">
-      <span data-i18n="settings.showSchedule">Schedule below the dial</span>
-      <input id="setShowSchedule" type="checkbox" class="switch">
-    </label>
-    <label class="switch-row">
-      <span data-i18n="settings.hourglass">Hourglass fill</span>
-      <input id="setHourglass" type="checkbox" class="switch">
-    </label>
-  </div>
-  <div class="setting-grid">
-    <label class="field">
-      <span data-i18n="settings.sand">Hourglass colour</span>
-      <select id="setSand">
-        <option value="sand" data-i18n="sand.sand">Sand</option>
-        <option value="slate" data-i18n="sand.slate">Slate</option>
-        <option value="mint" data-i18n="sand.mint">Mint</option>
-        <option value="rose" data-i18n="sand.rose">Rose</option>
-      </select>
-    </label>
-  </div>
   <div class="setting-grid">
     <label class="field">
       <span data-i18n="settings.language">Language</span>
@@ -248,6 +198,93 @@
         <option value="light" data-i18n="settings.themeLight">Light</option>
         <option value="dark" data-i18n="settings.themeDark">Dark</option>
       </select>
+    </label>
+  </div>
+  <h3 class="setting-title" data-i18n="settings.cues">Cues</h3>
+  <div class="setting-list">
+    <label class="switch-row">
+      <span data-i18n="settings.sound">Sound</span>
+      <input id="setSound" type="checkbox" class="switch">
+    </label>
+    <label class="switch-row">
+      <span data-i18n="settings.vibrate">Vibration</span>
+      <input id="setVibrate" type="checkbox" class="switch">
+    </label>
+  </div>
+  <div class="setting-grid" id="audioOptions">
+    <label class="field full">
+      <span data-i18n="settings.cueMode">Cue style</span>
+      <select id="setCueMode">
+        <option value="tone" data-i18n="cue.tone">All tones</option>
+        <option value="voice" data-i18n="cue.voice">All voice (with 3-2-1)</option>
+        <option value="voiceCues" data-i18n="cue.voiceCues">Phases by voice, countdown by tone</option>
+        <option value="toneCues" data-i18n="cue.toneCues">Phases by tone, countdown by voice</option>
+      </select>
+    </label>
+    <label class="field full">
+      <span data-i18n="settings.tick">Countdown cue</span>
+      <select id="setTick">
+        <option value="0" data-i18n="tick.off">Off</option>
+        <option value="3" data-i18n="tick.3">3 seconds</option>
+        <option value="5" data-i18n="tick.5">5 seconds</option>
+        <option value="10" data-i18n="tick.10">10 seconds</option>
+        <option value="custom" data-i18n="tick.custom">Custom…</option>
+      </select>
+    </label>
+    <label class="field" id="tickCustomField" hidden>
+      <span data-i18n="tick.customLabel">Seconds before the end</span>
+      <input id="setTickCustom" type="number" min="1" max="60" step="1" inputmode="numeric" value="3">
+    </label>
+  </div>
+  <h3 class="setting-title" data-i18n="settings.display">On screen</h3>
+  <div class="setting-list">
+    <label class="switch-row">
+      <span data-i18n="settings.showCountdown">Countdown in the dial</span>
+      <input id="setShowCountdown" type="checkbox" class="switch">
+    </label>
+    <label class="switch-row">
+      <span data-i18n="settings.showMeta">Next &amp; total left</span>
+      <input id="setShowMeta" type="checkbox" class="switch">
+    </label>
+    <label class="switch-row">
+      <span data-i18n="settings.showSchedule">Schedule panel</span>
+      <input id="setShowSchedule" type="checkbox" class="switch">
+    </label>
+    <label class="switch-row">
+      <span data-i18n="settings.awake">Keep screen on while running</span>
+      <input id="setAwake" type="checkbox" class="switch">
+    </label>
+  </div>
+  <div class="setting-grid">
+    <label class="field">
+      <span data-i18n="settings.wideSchedule">Schedule on wide screens</span>
+      <select id="setWideSchedule">
+        <option value="side" data-i18n="wide.side">Right side</option>
+        <option value="below" data-i18n="wide.below">Below the dial</option>
+      </select>
+    </label>
+  </div>
+  <h3 class="setting-title" data-i18n="settings.customise">Customise</h3>
+  <div class="setting-list">
+    <label class="switch-row">
+      <span data-i18n="settings.hourglass">Hourglass fill</span>
+      <input id="setHourglass" type="checkbox" class="switch">
+    </label>
+  </div>
+  <div class="setting-grid">
+    <label class="field">
+      <span data-i18n="settings.sand">Hourglass colour</span>
+      <select id="setSand">
+        <option value="sand" data-i18n="sand.sand">Sand</option>
+        <option value="slate" data-i18n="sand.slate">Slate</option>
+        <option value="mint" data-i18n="sand.mint">Mint</option>
+        <option value="rose" data-i18n="sand.rose">Rose</option>
+        <option value="custom" data-i18n="sand.custom">Custom…</option>
+      </select>
+    </label>
+    <label class="field" id="sandCustomField" hidden>
+      <span data-i18n="settings.sandCustom">Custom colour</span>
+      <input id="setSandCustom" type="color" value="#f5c04a">
     </label>
   </div>
   <hr class="sep">

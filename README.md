@@ -17,15 +17,21 @@ The ring is split into three coloured phases — get ready, work, rest — and a
 - Two views of the dial:
   - **Phase** — one arc for the current segment.
   - **Round** — the whole rep at once: every work/rest block is its own coloured arc with a marker travelling around the circle, plus the durations of the rep in the middle.
-- Hourglass: the dial face inside the ring is a soft fill that drains downward with the remaining time of the current segment. It uses its own sand colour — Sand, Slate, Mint or Rose — and the countdown digits and the T in the app logo are drawn in that same colour. The ring keeps the three phase colours.
-- **Schedule** below the dial: one row per rep, with that rep's activities inside as proportional coloured blocks. The current rep is pinned to the top of the list automatically; tap any block to jump straight to it. An overall progress bar and percentage sit above the rows.
+- Hourglass: the dial face inside the ring is a soft fill that drains downward with the remaining time of the current segment. It uses its own sand colour — Sand, Slate, Mint, Rose or a custom colour — and the countdown digits and the T in the app logo are drawn in that same colour. The ring keeps the three phase colours.
+- **Schedule**: one row per rep, with that rep's activities inside as proportional coloured blocks. The current rep is pinned to the top of the list automatically; tap any block to jump straight to it. An overall progress bar and percentage sit above the rows. On narrow screens the schedule sits below the dial; on wide screens (at least 900 px wide, at least as wide as it is tall, and tall enough for the dial) it becomes a panel on the right that matches the timer card's height — this can be switched back to "below the dial" in Settings.
 - Controls: start / pause / resume, skip, reset, restart. On the web: `Space` start or pause, `S` skip, `R` reset, `V` switch view.
-- Cues: sound (phase tones and a tick in the last 3 seconds), vibration, spoken prompts (system text-to-speech), and keep-screen-on while running.
+- Cues: one master **Sound** switch, then a **Cue style** dropdown decides which channel carries what:
+  - *All tones* — phase changes and the countdown are tones.
+  - *All voice (with 3-2-1)* — phase changes and the countdown are spoken.
+  - *Phases by voice, countdown by tone* — spoken phase changes, tick tones for the countdown.
+  - *Phases by tone, countdown by voice* — tones for phase changes, spoken countdown.
+  The **Countdown cue** dropdown sets how many seconds before the end the countdown starts: Off, 3, 5, 10 seconds or a custom 1–60 seconds. **Vibration** is a separate switch, and **Keep screen on while running** keeps the device awake.
 - Finishing a session records it in the history (last 100 sessions).
 
 **Plans & settings**
 - Plans live in their own sheet, behind the timer: create, edit, delete, switch. Switching while a session is active asks first.
-- Display options in Settings let you show or hide the countdown digits, the "Next / Total left" row, the schedule below the dial and the hourglass fill, and let you pick the hourglass colour.
+- Settings are grouped from top to bottom: **language & theme**, **cues** (sound, vibration, cue style, countdown cue), **on screen** (countdown digits, "Next / Total left" row, schedule panel, keep screen on, schedule position on wide screens), **customise** (hourglass fill and its colour), and finally **Backup & restore**.
+- Dropdowns follow one pattern: Off, a few presets, then Custom — the countdown cue offers Off / 3 / 5 / 10 seconds / custom seconds, the hourglass colour offers Sand / Slate / Mint / Rose / custom colour.
 - English and Simplified Chinese, English by default. Light, dark or system theme.
 
 **Backup & restore**
@@ -43,9 +49,9 @@ The ring is split into three coloured phases — get ready, work, rest — and a
   "exportedAt": "2026-12-31T12:00:00.000Z",
   "data": {
     "settings": {
-      "sound": true, "voice": false, "vibrate": true, "tick": true, "awake": true,
+      "sound": true, "cueMode": "tone", "vibrate": true, "tickSeconds": 3, "awake": true,
       "showCountdown": true, "showMeta": true, "showSchedule": true,
-      "hourglass": true, "sand": "sand",
+      "hourglass": true, "sand": "sand", "wideSchedule": "side",
       "lang": "en", "theme": "auto", "view": "phase"
     },
     "plans": [
@@ -60,6 +66,12 @@ The ring is split into three coloured phases — get ready, work, rest — and a
 
 Times are in seconds. Unknown fields are ignored, missing fields fall back to defaults, and a file whose `app` is not `T-timer` is rejected.
 
+- `sound` is the master audio switch; `cueMode` is one of `tone`, `voice`, `voiceCues`, `toneCues`.
+- `tickSeconds` is the countdown cue window (0 = off, otherwise 1–60).
+- `sand` is `sand`, `slate`, `mint`, `rose` or a `#rrggbb` custom colour.
+- `wideSchedule` is `side` (schedule on the right on wide screens) or `below`.
+- Backups from earlier versions that stored `sound` / `voice` as two separate switches and a boolean `tick` are still accepted: `voice: true` becomes `cueMode: "voiceCues"`, and `tick: true/false` becomes `tickSeconds: 3/0`.
+
 ## Web app
 
 Pure HTML, CSS and JavaScript — no build step and no dependencies.
@@ -72,7 +84,7 @@ python -m http.server 8123
 
 - State is stored in `localStorage` under `t-timer.data.v1`.
 - `manifest.webmanifest` + `sw.js` make it installable and usable offline; the service worker only registers over http(s).
-- Layout adapts from small phones (ring and schedule scale to the viewport, landscape phones switch to a compact side-by-side layout) up to desktop widths.
+- Layout adapts from small phones (ring and schedule scale to the viewport, landscape phones switch to a compact side-by-side layout) up to desktop widths. When the window is at least 900 px wide, at least as wide as it is tall and at least 520 px tall, the stage turns into two columns with the schedule on the right (toggleable to "below the dial" in Settings).
 
 ## Android app
 
@@ -87,7 +99,7 @@ cd android
 
 - Same engine (`Engine.kt` mirrors `engine.js`) and the same data/backup layer (`Store.kt`), covered by JVM unit tests (`app/src/test/kotlin/com/qtgt/ttimer`).
 - State is saved as JSON in the app's files directory; export/import uses the system file picker (Storage Access Framework).
-- The dial is drawn on a Compose `Canvas`; the schedule is a rep-grouped list that scrolls the current rep to the top; the app logo is drawn in-app with the T tinted in the live phase colour.
+- The dial is drawn on a Compose `Canvas`; the schedule is a rep-grouped list that scrolls the current rep to the top; the app logo is drawn in-app with the T tinted in the hourglass colour.
 - Sound cues use `ToneGenerator`, prompts use `TextToSpeech`, haptics use `Vibrator` / `VibrationEffect`, and the screen stays on via `FLAG_KEEP_SCREEN_ON` while running.
 
 ## Project layout
@@ -117,7 +129,9 @@ To keep the interface consistent, both the web app and the Android app use the s
 | The whole circular timer face (ring + interior) | dial | 表盘 |
 | The coloured circular band | ring | 圆环 |
 | The fill inside the dial that drains downward | hourglass | 沙漏 |
-| The list of reps and their activities below the dial | schedule | 安排 |
+| The rep-by-rep progress list (below the dial, or on the right on wide screens) | schedule | 安排 |
+| The seconds before a phase ends when the countdown plays | countdown cue | 倒计时提示 |
+| Which channel (tones or voice) carries phase changes and the countdown | cue style | 提示方式 |
 | Saved workout template | plan | 方案 |
 | Finished workout record | history | 记录 |
 | Export / import / erase screen | Backup & restore | 备份与还原 |
@@ -146,15 +160,21 @@ MIT — see [LICENSE](LICENSE).
 - 表盘两种视图：
   - **单段**：只显示当前阶段的进度弧。
   - **整轮**：一整个 rep 一起显示，每个训练/休息块各占一段彩色圆弧，圆点沿圆环移动，中间显示本轮各阶段时长。
-- 沙漏：圆环内部的表盘是一层柔和的填充，随当前阶段剩余时间向下退去。它使用单独的沙色（沙金、雾灰、薄荷、玫瑰四选一），倒计时数字与应用左上角图标的 T 都使用同一种沙色；圆环仍保持三个阶段颜色。
-- 表盘下方是**安排**：每个 rep 一行，行内按比例展示该 rep 的活动色块；当前 rep 会自动滚动置顶；点击任意色块可直接跳转；上方有总进度条与百分比。
+- 沙漏：圆环内部的表盘是一层柔和的填充，随当前阶段剩余时间向下退去。它使用单独的沙色（沙金、雾灰、薄荷、玫瑰四选一，也可自定义颜色），倒计时数字与应用左上角图标的 T 都使用同一种沙色；圆环仍保持三个阶段颜色。
+- **安排**：每个 rep 一行，行内按比例展示该 rep 的活动色块；当前 rep 会自动滚动置顶；点击任意色块可直接跳转；上方有总进度条与百分比。窄屏时安排在表盘下方；宽屏（窗口至少 900 px 宽、宽度不小于高度、且高度足以放下表盘）时变成右侧面板，与计时卡片等高，可在设置里切回“表盘下方”。
 - 控制：开始/暂停/继续、跳过、重置、再来一次。网页版快捷键：`空格` 开始或暂停、`S` 跳过、`R` 重置、`V` 切换视图。
-- 提示：提示音（阶段音与最后 3 秒滴答）、震动、语音口令（系统 TTS）、运行时保持屏幕常亮。
+- 提示：最上面是总**声音**开关，下面的**提示方式**下拉决定阶段切换和倒计时分别由哪个通道承担：
+  - *全提示音*：阶段切换与倒计时都用提示音。
+  - *全语音（含 3、2、1）*：阶段切换与倒计时都用语音。
+  - *活动语音 + 倒计时提示音*：阶段切换用语音，倒计时用滴答提示音。
+  - *活动提示音 + 倒计时语音*：阶段切换用提示音，倒计时用语音报数。
+  **倒计时提示**下拉决定结束前几秒开始倒计时：关闭、3 秒、5 秒、10 秒或自定义 1–60 秒。**震动**是单独的开关；**运行时保持屏幕常亮**单独控制屏幕。
 - 完整做完一次训练会写入记录（最多保留 100 条）。
 
 **方案与设置**
 - 方案放在独立的后台弹层：新建、编辑、删除、切换；计时进行中切换会先确认。
-- 设置里可调整界面显示：表盘中间的倒计时、下一段/总剩余、表盘下方的安排、沙漏填充，均可单独显示或隐藏，并可选择沙漏颜色。
+- 设置从上到下依次分组：**语言与主题**、**提示**（声音、震动、提示方式、倒计时提示）、**界面**（表盘中间的倒计时、下一段/总剩余、安排进度条、运行时保持屏幕常亮、宽屏时安排位置）、**自定义**（表盘沙漏及其颜色），最后是**备份与还原**。
+- 下拉选项遵循同一套形式：关闭、几个预设、再加自定义——倒计时提示是 关闭 / 3 秒 / 5 秒 / 10 秒 / 自定义秒数，沙漏颜色是 沙金 / 雾灰 / 薄荷 / 玫瑰 / 自定义颜色。
 - 支持 English 与简体中文，默认英文；主题可选浅色、深色或跟随系统。
 
 **备份与还原**
@@ -163,9 +183,9 @@ MIT — see [LICENSE](LICENSE).
 - 清空全部数据会恢复初始方案并保留偏好设置。
 - 网页版与 Android 版中承载导出、导入、清空的页面统一叫“备份与还原”。
 
-备份文件结构见上方 JSON 示例（时间单位为秒；未知字段忽略，缺失字段取默认值，`app` 不是 `T-timer` 的文件会被拒绝）。
+备份文件结构见上方 JSON 示例（时间单位为秒；未知字段忽略，缺失字段取默认值，`app` 不是 `T-timer` 的文件会被拒绝）。`sound` 是总声音开关，`cueMode` 取 `tone` / `voice` / `voiceCues` / `toneCues`；`tickSeconds` 为倒计时提示窗口（0 为关闭，其余 1–60）；`sand` 为 `sand` / `slate` / `mint` / `rose` 或 `#rrggbb` 自定义色；`wideSchedule` 为 `side`（宽屏时在右侧）或 `below`。旧版本把 `sound` / `voice` 存成两个独立开关、`tick` 存成布尔值的备份仍可导入：`voice: true` 转为 `cueMode: "voiceCues"`，`tick: true/false` 转为 `tickSeconds: 3/0`。
 
-用词约定：整个圆形计时面叫**表盘**，彩色圆环带叫**圆环**，表盘内向下退去的填充叫**沙漏**，表盘下方按 rep 分行的区域叫**安排**，训练模板叫**方案**，完成后的记录叫**记录**，导出/导入/清空所在的页面叫**备份与还原**，两种表盘视图叫**单段**与**整轮**。
+用词约定：整个圆形计时面叫**表盘**，彩色圆环带叫**圆环**，表盘内向下退去的填充叫**沙漏**，按 rep 分行的进度列表叫**安排**（窄屏在表盘下方，宽屏默认在右侧），结束前几秒开始响的提示叫**倒计时提示**，阶段切换与倒计时由提示音还是语音承担叫**提示方式**，训练模板叫**方案**，完成后的记录叫**记录**，导出/导入/清空所在的页面叫**备份与还原**，两种表盘视图叫**单段**与**整轮**。
 
 ### 网页版
 
@@ -176,7 +196,7 @@ python -m http.server 8123
 # 打开 http://127.0.0.1:8123/
 ```
 
-数据保存在 `localStorage` 的 `t-timer.data.v1`；`manifest.webmanifest` 与 `sw.js` 让它可以安装并离线使用（Service Worker 仅在 http(s) 下注册）；布局会自动适配小屏手机、横屏与桌面宽度。
+数据保存在 `localStorage` 的 `t-timer.data.v1`；`manifest.webmanifest` 与 `sw.js` 让它可以安装并离线使用（Service Worker 仅在 http(s) 下注册）；布局会自动适配小屏手机、横屏与桌面宽度：窗口至少 900 px 宽、宽度不小于高度且高度至少 520 px 时，主区域变为两栏，安排在右侧（可在设置里改为“表盘下方”）。
 
 ### Android 版
 
@@ -190,7 +210,7 @@ cd android
 
 - `Engine.kt` 对应 `engine.js`，`Store.kt` 负责本地数据与备份，均有 JVM 单元测试。
 - 本地数据存为应用私有目录下的 JSON；导出/导入使用系统文件选择器。
-- 表盘用 Compose `Canvas` 绘制；安排按 rep 分行并把当前 rep 滚到顶部；应用内图标由 Canvas 绘制，T 使用当前阶段颜色。
+- 表盘用 Compose `Canvas` 绘制；安排按 rep 分行并把当前 rep 滚到顶部；应用内图标由 Canvas 绘制，T 使用沙漏颜色。
 - 提示音用 `ToneGenerator`，语音用 `TextToSpeech`，震动用 `Vibrator`/`VibrationEffect`，运行时常亮用 `FLAG_KEEP_SCREEN_ON`。
 
 ### 图标

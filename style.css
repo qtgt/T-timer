@@ -28,6 +28,7 @@ html[data-sand="sand"] { --sand: #a16207; --sand-fill: #e3a72f; }
 html[data-sand="slate"] { --sand: #475569; --sand-fill: #7c8db0; }
 html[data-sand="mint"] { --sand: #047857; --sand-fill: #34d399; }
 html[data-sand="rose"] { --sand: #be123c; --sand-fill: #fb7185; }
+html[data-sand="custom"] { --sand: color-mix(in srgb, var(--sand-custom, #a16207) 68%, #000); --sand-fill: var(--sand-custom, #e3a72f); }
 
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -50,6 +51,7 @@ html[data-theme="dark"][data-sand="sand"] { --sand: #f5c04a; --sand-fill: #f5c04
 html[data-theme="dark"][data-sand="slate"] { --sand: #a9b8d6; --sand-fill: #a9b8d6; }
 html[data-theme="dark"][data-sand="mint"] { --sand: #5eead4; --sand-fill: #34d399; }
 html[data-theme="dark"][data-sand="rose"] { --sand: #fda4af; --sand-fill: #fb7185; }
+html[data-theme="dark"][data-sand="custom"] { --sand: color-mix(in srgb, var(--sand-custom, #f5c04a) 88%, #fff); --sand-fill: var(--sand-custom, #f5c04a); }
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) {
@@ -73,6 +75,7 @@ html[data-theme="dark"][data-sand="rose"] { --sand: #fda4af; --sand-fill: #fb718
   html:not([data-theme="light"])[data-sand="slate"] { --sand: #a9b8d6; --sand-fill: #a9b8d6; }
   html:not([data-theme="light"])[data-sand="mint"] { --sand: #5eead4; --sand-fill: #34d399; }
   html:not([data-theme="light"])[data-sand="rose"] { --sand: #fda4af; --sand-fill: #fb7185; }
+  html:not([data-theme="light"])[data-sand="custom"] { --sand: color-mix(in srgb, var(--sand-custom, #f5c04a) 88%, #fff); --sand-fill: var(--sand-custom, #f5c04a); }
 }
 
 * { box-sizing: border-box; }
@@ -508,6 +511,8 @@ dialog.sheet[open] { animation: pop .18s ease-out; }
 .switch:checked::after { transform: translateX(18px); }
 
 .setting-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.sheet-head + .setting-grid { margin-top: -6px; }
+.field.full { grid-column: 1 / -1; }
 
 .data-actions { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 .import-box {
@@ -745,6 +750,7 @@ dialog.sheet[open] { animation: pop .18s ease-out; }
 .rep-seg.done { opacity: .42; }
 .rep-seg.active { box-shadow: 0 0 0 1.5px var(--seg-color) inset; opacity: 1; }
 
+.field[hidden] { display: none; }
 .setting-title {
   margin: 16px 0 8px;
   font-size: 12px;
@@ -764,5 +770,52 @@ dialog.sheet[open] { animation: pop .18s ease-out; }
 }
 @media (max-height: 560px) and (orientation: landscape) and (max-width: 899px) {
   .schedule { display: none; }
+}
+
+/* ---------- cue options + wide screens: schedule panel on the right ---------- */
+.schedule-panel { display: flex; flex-direction: column; min-height: 0; }
+.setting-grid.off { opacity: .5; }
+.field select:disabled, .field input:disabled { opacity: .6; cursor: not-allowed; }
+
+/* Two columns only when the window is wide, at least as wide as it is tall, and tall enough for the dial. */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 520px) {
+  html[data-wide-sched="side"][data-schedule="1"] .app { max-width: 1040px; }
+  html[data-wide-sched="side"][data-schedule="1"] .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(320px, .88fr);
+    gap: 18px;
+    align-items: start;
+  }
+  html[data-wide-sched="side"][data-schedule="1"] .timer-card { min-width: 0; }
+  html[data-wide-sched="side"][data-schedule="1"] .schedule {
+    margin-top: 0;
+    padding: 0;
+    position: relative;
+    align-self: stretch;
+    min-height: 0;
+    overflow: hidden;
+  }
+  html[data-wide-sched="side"][data-schedule="1"] .schedule-panel {
+    position: absolute;
+    inset: 0;
+    padding: 15px 16px 12px;
+  }
+  html[data-wide-sched="side"][data-schedule="1"] .schedule-strip {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+  }
+  html[data-wide-sched="side"][data-schedule="1"] .hotkeys { grid-column: 1 / -1; margin: 0; }
+}
+
+@media (min-width: 1400px) and (min-aspect-ratio: 1/1) and (min-height: 520px) {
+  html[data-wide-sched="side"][data-schedule="1"] .app { max-width: 1160px; }
+  html[data-wide-sched="side"][data-schedule="1"] .schedule-panel { padding: 18px 18px 14px; }
+}
+
+/* on shorter wide windows keep the dial a touch smaller so the hotkey hint stays on screen */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 520px) and (max-height: 860px) {
+  html[data-wide-sched="side"][data-schedule="1"] .ring-wrap { width: min(100%, 330px); margin: 8px auto 6px; }
+  html[data-wide-sched="side"][data-schedule="1"] .time { font-size: clamp(64px, 6vw, 84px); }
 }
 
