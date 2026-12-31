@@ -24,9 +24,11 @@
       'plan.save': 'Save', 'plan.delete': 'Delete', 'plan.untitled': 'Untitled', 'plan.keepOne': 'Keep at least one plan.',
       'history.title': 'History', 'history.clear': 'Clear', 'history.empty': 'No sessions yet. Finished workouts show up here.',
       'hotkeys': 'Space: start / pause · S: skip · R: reset · V: switch view',
+      'copyright.license': 'Free software under GPL-3.0-or-later',
+      'copyright.source': 'Source code',
       'view.phase': 'Phase', 'view.cycle': 'Round',
       'settings.title': 'Settings', 'settings.basic': 'Basic', 'settings.sound': 'Sound', 'settings.vibrate': 'Vibration', 'settings.buttonTones': 'Button tones', 'settings.activityCues': 'Activity cue', 'settings.tick': 'Countdown cue', 'settings.awake': 'Keep screen on while running',
-      'settings.cues': 'Cues', 'settings.cueMode': 'Cue style', 'settings.customise': 'Customise',
+      'settings.cues': 'Sound & cues', 'settings.cueMode': 'Cue style', 'settings.customise': 'Customise',
       'settings.pref': 'Exercise preference', 'settings.prefShort': 'Short duration (s)', 'settings.prefLong': 'Long duration (s)', 'settings.adjustStopped': 'Adjust when paused or stopped',
       'adjust.group': 'Adjust current activity', 'adjust.add': 'Add {s} s to the current activity', 'adjust.sub': 'Subtract {s} s from the current activity',
       'settings.displayMode': 'Display mode', 'mode.auto': 'Auto', 'mode.landscape': 'Landscape (narrow)', 'mode.portrait': 'Portrait (wide)',
@@ -37,12 +39,46 @@
       'settings.hourglass': 'Hourglass fill', 'settings.sand': 'Hourglass colour',
       'settings.sandCustom': 'Custom colour',
       'settings.colors': 'Activity colours', 'settings.colorsReset': 'Reset colours',
-      'settings.dialFont': 'Dial font size',
       'font.small': 'Small', 'font.normal': 'Standard', 'font.large': 'Large', 'font.xlarge': 'Extra large',
-      'font.custom': 'Custom…', 'font.customLabel': 'Dial font size (%)',
+      'font.custom': 'Custom…', 'font.big': 'Big time', 'font.smallTime': 'Small time', 'font.label': 'Activity text',
+      'settings.volume': 'Volume', 'settings.dialFonts': 'Dial font sizes',
       'sand.sand': 'Sand', 'sand.slate': 'Slate', 'sand.mint': 'Mint', 'sand.rose': 'Rose', 'sand.custom': 'Custom…',
       'tick.off': 'Off', 'tick.3': '3 seconds', 'tick.5': '5 seconds', 'tick.10': '10 seconds',
       'tick.custom': 'Custom…', 'tick.customLabel': 'Seconds before the end',
+      'settings.more': 'Help & data', 'help.open': 'How to use', 'help.title': 'How to use',
+      'help.quickTitle': 'Start a workout',
+      'help.quick': 'Pick a plan from [[e|Plans]], then press [[e|Start]]. [[e|Space]] starts or pauses, [[e|S]] skips the current activity, [[e|R]] resets and [[e|V]] switches between [[e|Phase]] and [[e|Round]]. A finished workout is saved to [[e|History]] inside Plans.',
+      'help.termsTitle': 'Key terms',
+      'help.termRepT': '[[e|Rep]]',
+      'help.termRep': 'Short for repetition: one work block plus the rest that follows it, e.g. 20 s work + 10 s rest. Each rep is one row in the schedule.',
+      'help.termRoundT': '[[e|Round]]',
+      'help.termRound': 'How many reps a set repeats. "8 rounds" means 8 reps in a row; the badge at the top right shows the current round, e.g. Round 3/8.',
+      'help.termSetT': '[[e|Set]]',
+      'help.termSet': 'A group of rounds. Most plans have 1 set; plans with several sets take a longer set rest between them.',
+      'help.termSetRestT': '[[s|Set rest]]',
+      'help.termSetRest': 'The longer break between two sets.',
+      'help.termPrepareT': '[[p|Prepare]]',
+      'help.termPrepare': 'Warm-up countdown before the first rep starts (also shown as Get ready).',
+      'help.termWorkT': '[[w|Work]]',
+      'help.termWork': 'The active effort part of a rep.',
+      'help.termRestT': '[[r|Rest]]',
+      'help.termRest': 'Recovery time after work inside the same rep.',
+      'help.termViewsT': '[[e|Views]]',
+      'help.termViews': 'Phase shows only the current activity on the dial; Round shows the whole rep at once.',
+      'help.dialTitle': 'Reading the dial',
+      'help.dial': '[[e|Phase]] shows the current activity as one arc; [[e|Round]] shows the whole rep with each activity as its own arc and a dot travelling around. All text inside the dial takes the colour of its activity, and there are only three text sizes: the big time, the small time and the activity text. The fill inside the dial drains with the remaining time and uses its own [[d|sand colour]], which also colours the T in the logo.',
+      'help.scheduleTitle': 'Schedule',
+      'help.schedule': 'Each [[w|rep]] is one row with its activities as coloured blocks; the current rep is pinned to the top. Tap any block to jump straight to it. An overall bar and percentage sit above the rows.',
+      'help.adjustTitle': 'Adjusting time on the fly',
+      'help.adjust': 'The four buttons under [[e|Next / Total left]] add or remove the short and long durations (10 s and 30 s by default, set in [[e|Exercise preference]]) on the current activity; everything after it shifts and Total left follows. Removing at least what is left skips to the next activity. While the timer is running or paused they change the current activity; with [[e|Adjust when paused or stopped]] on, they also work before starting and after finishing to adjust the first activity of the next run.',
+      'help.cuesTitle': 'Sound & cues',
+      'help.cues': '[[e|Sound]] is the master switch and [[e|Volume]] sets how loud tones and voice are. [[e|Button tones]] and [[e|Activity cue]] can be switched off separately. [[e|Cue style]] decides whether activity changes and the countdown use tones, voice or a mix, and [[e|Countdown cue]] sets how many seconds before the end the countdown starts. [[e|Vibration]] is separate.',
+      'help.settingsTitle': 'Display and look',
+      'help.settings': '[[e|Display mode]] chooses Auto, Landscape (narrow) with the schedule on the right, or Portrait (wide) with the schedule below the dial. [[e|Activity colours]] recolour the ring, buttons, arcs and schedule blocks of [[p|Prepare]], [[w|Work]], [[r|Rest]] and [[s|Set rest]] together. [[e|Dial font sizes]] sets the big time, the small time and the activity text separately, each with presets or a custom percentage. Hourglass fill and colour are under Customise too.',
+      'help.backupTitle': 'Backup & restore',
+      'help.backup': '[[e|Export backup]] saves plans, settings and history as one JSON file. [[e|Import backup]] can merge (add plans, rename clashing ids, append unseen sessions) or replace everything. The same format is used by the Android app, so backups move freely between the two.',
+      'help.licenseTitle': 'License',
+      'help.license': 'T-timer is free software, © 2026 [[e|qtgt]] ([[e|github.com/qtgt]]). It is released under the [[e|GNU General Public License v3.0 or later]] (GPL-3.0-or-later), a strong copyleft licence: you may use, study, share and modify it, and anyone who distributes a modified version must release its source under the same licence. It comes with no warranty. The full text is in the [[e|LICENSE]] file of the repository.',
       'data.button': 'Backup', 'data.open': 'Backup & restore', 'data.title': 'Backup & restore', 'data.export': 'Export backup', 'data.import': 'Import backup', 'data.replace': 'Replace current data', 'data.merge': 'Merge plans & history',
       'data.erase': 'Erase all data', 'data.stats': '{plans} plans · {sessions} sessions', 'data.stored': 'Everything is kept in this browser. Export a backup before clearing site data or moving to another device.',
       'data.preview': 'This backup contains {plans} plans and {sessions} sessions, exported {date}.',
@@ -68,9 +104,11 @@
       'plan.save': '保存', 'plan.delete': '删除', 'plan.untitled': '未命名', 'plan.keepOne': '至少保留一个方案。',
       'history.title': '记录', 'history.clear': '清空', 'history.empty': '还没有记录，完整做完一次训练会出现在这里。',
       'hotkeys': '空格：开始 / 暂停 · S：跳过 · R：重置 · V：切换视图',
+      'copyright.license': '自由软件，采用 GPL-3.0-or-later 传染性开源协议',
+      'copyright.source': '源代码',
       'view.phase': '单段', 'view.cycle': '整轮',
       'settings.title': '设置', 'settings.basic': '基本', 'settings.sound': '声音', 'settings.vibrate': '震动', 'settings.buttonTones': '按钮提示音', 'settings.activityCues': '活动提示音', 'settings.tick': '倒计时提示', 'settings.awake': '运行时保持屏幕常亮',
-      'settings.cues': '提示', 'settings.cueMode': '提示方式', 'settings.customise': '自定义',
+      'settings.cues': '声音与提示', 'settings.cueMode': '提示方式', 'settings.customise': '自定义',
       'settings.pref': '运动偏好', 'settings.prefShort': '短时长（秒）', 'settings.prefLong': '长时长（秒）', 'settings.adjustStopped': '暂停或停止时也可调整',
       'adjust.group': '调整当前活动时间', 'adjust.add': '当前活动增加 {s} 秒', 'adjust.sub': '当前活动减少 {s} 秒',
       'settings.displayMode': '显示模式', 'mode.auto': '自动', 'mode.landscape': '横屏（窄屏）', 'mode.portrait': '竖屏（宽屏）',
@@ -81,12 +119,46 @@
       'settings.hourglass': '表盘沙漏', 'settings.sand': '沙漏颜色',
       'settings.sandCustom': '自定义颜色',
       'settings.colors': '活动类型颜色', 'settings.colorsReset': '恢复默认颜色',
-      'settings.dialFont': '表盘字体大小',
       'font.small': '小', 'font.normal': '标准', 'font.large': '大', 'font.xlarge': '特大',
-      'font.custom': '自定义…', 'font.customLabel': '表盘字体比例（%）',
+      'font.custom': '自定义…', 'font.big': '大时间', 'font.smallTime': '小时间', 'font.label': '活动文字',
+      'settings.volume': '音量', 'settings.dialFonts': '表盘字号',
       'sand.sand': '沙金', 'sand.slate': '雾灰', 'sand.mint': '薄荷', 'sand.rose': '玫瑰', 'sand.custom': '自定义…',
       'tick.off': '关闭', 'tick.3': '3 秒', 'tick.5': '5 秒', 'tick.10': '10 秒',
       'tick.custom': '自定义…', 'tick.customLabel': '结束前秒数',
+      'settings.more': '帮助与数据', 'help.open': '使用说明', 'help.title': '使用说明',
+      'help.quickTitle': '开始训练',
+      'help.quick': '在[[e|方案]]里选一个方案，然后点[[e|开始]]。[[e|空格键]]开始或暂停，[[e|S]] 跳过当前活动，[[e|R]] 重置，[[e|V]] 在[[e|单段]]和[[e|整轮]]之间切换。完整做完的训练会保存在“方案”里的[[e|记录]]中。',
+      'help.termsTitle': '术语速查',
+      'help.termRepT': '[[e|Rep 次]]',
+      'help.termRep': 'repetition（重复）的缩写：指“一次训练 + 随后的休息”，例如 20 秒训练 + 10 秒休息。安排里每个 rep 占一行。',
+      'help.termRoundT': '[[e|Round 轮]]',
+      'help.termRound': '一组里重复多少个 rep。“8 轮”就是连续做 8 个 rep；卡片右上角会显示当前是第几轮，例如“第 3/8 轮”。',
+      'help.termSetT': '[[e|Set 组]]',
+      'help.termSet': '由若干轮组成。大多数方案只有 1 组；多组方案会在组与组之间安排较长的组间休息。',
+      'help.termSetRestT': '[[s|组间休息]]',
+      'help.termSetRest': '两组之间较长的休息，英文界面显示为 Set rest。',
+      'help.termPrepareT': '[[p|准备]]',
+      'help.termPrepare': '第一个 rep 开始前的准备倒计时，英文界面显示为 Prepare 或 Get ready。',
+      'help.termWorkT': '[[w|训练]]',
+      'help.termWork': '一个 rep 里真正发力训练的部分，英文界面显示为 Work。',
+      'help.termRestT': '[[r|休息]]',
+      'help.termRest': '同一个 rep 里训练之后的恢复时间，英文界面显示为 Rest。',
+      'help.termViewsT': '[[e|视图]]',
+      'help.termViews': '表盘的两种视图：单段（Phase）只显示当前活动；整轮（Round）一次显示整个 rep。',
+      'help.dialTitle': '看懂表盘',
+      'help.dial': '[[e|单段]]只用一段圆弧显示当前活动；[[e|整轮]]把整个 rep 一起显示，每个活动各占一段圆弧，并有一个圆点沿圆环移动。表盘里的文字都使用对应活动的颜色，并且只有三种字号：大时间、小时间和活动文字。表盘内的填充随剩余时间向下退去，使用单独的[[d|沙色]]，图标里的 T 也用同一种颜色。',
+      'help.scheduleTitle': '安排',
+      'help.schedule': '每个 [[w|rep]] 一行，行内是该 rep 的彩色活动色块；当前 rep 会自动置顶。点击任意色块可以直接跳转。上方是总进度条和百分比。',
+      'help.adjustTitle': '临时增减时长',
+      'help.adjust': '[[e|下一段 / 总剩余]]下方的四个按钮，按[[e|运动偏好]]里的短时长和长时长（默认 10 秒和 30 秒）增减当前活动的时间；后续活动与总剩余随之顺移。减少量不小于当前活动剩余时长时，直接跳到下一段活动。计时运行或暂停时调整的是当前活动；打开[[e|暂停或停止时也可调整]]后，未开始或已结束时也能按，用来调整即将开始的首个活动。',
+      'help.cuesTitle': '声音与提示',
+      'help.cues': '[[e|声音]]是总开关，[[e|音量]]统一调节提示音和语音的大小。[[e|按钮提示音]]和[[e|活动提示音]]可分别关闭。[[e|提示方式]]决定活动切换和倒计时用提示音、语音还是混合；[[e|倒计时提示]]决定结束前几秒开始倒计时。[[e|震动]]是单独的开关。',
+      'help.settingsTitle': '显示与外观',
+      'help.settings': '[[e|显示模式]]可选自动、横屏（窄屏，安排在右侧）或竖屏（宽屏，安排在表盘下方）。[[e|活动类型颜色]]会同时改变[[p|准备]]、[[w|训练]]、[[r|休息]]和[[s|组间休息]]的圆环、按钮、整轮圆弧和安排色块；[[e|表盘字号]]可分别设置大时间、小时间和活动文字，每项都有预设和自定义百分比。沙漏的显示与颜色也在[[e|自定义]]里。',
+      'help.backupTitle': '备份与还原',
+      'help.backup': '[[e|导出备份]]把方案、设置和记录保存为一个 JSON 文件。[[e|导入备份]]可以合并（追加方案、重名自动改名、补充未见过的记录）或替换现有数据。网页版与 Android 版格式一致，备份可以互相导入。',
+      'help.licenseTitle': '许可',
+      'help.license': 'T-timer 是自由软件，© 2026 [[e|qtgt]]（[[e|github.com/qtgt]]）。采用 [[e|GNU 通用公共许可证第 3 版或更高版本]]（GPL-3.0-or-later），这是强传染性开源协议：你可以使用、研究、分享和修改它；任何人分发修改后的版本，都必须以相同协议公开源代码。本程序不提供任何担保。完整条款见仓库中的 [[e|LICENSE]] 文件。',
       'data.button': '备份', 'data.open': '备份与还原', 'data.title': '备份与还原', 'data.export': '导出备份', 'data.import': '导入备份', 'data.replace': '替换现有数据', 'data.merge': '合并方案和记录',
       'data.erase': '清空全部数据', 'data.stats': '{plans} 个方案 · {sessions} 条记录', 'data.stored': '数据存在当前浏览器里。清站点数据或换设备之前先导出备份。',
       'data.preview': '这份备份包含 {plans} 个方案、{sessions} 条记录，导出于 {date}。',
@@ -115,9 +187,19 @@
     return s;
   }
 
+  /* Help text marks coloured emphasis with [[k|word]] tokens: p/w/r/s are the activity colours,
+     d is the sand colour and e is plain bold. Markers are turned into spans after escaping. */
+  var RICH_KINDS = { p: 'prepare', w: 'work', r: 'rest', s: 'setrest', e: 'em', d: 'sand' };
+  function richText(str) {
+    var safe = String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return safe.replace(/\[\[([a-z]+)\|([^\]]+)\]\]/g, function (m, k, txt) {
+      return '<span class="hl ' + (RICH_KINDS[k] || 'em') + '">' + txt + '</span>';
+    });
+  }
+
   /* ---------------- data ---------------- */
 
-  var DEFAULT_SETTINGS = { sound: true, cueMode: 'tone', vibrate: true, buttonTones: true, activityCues: true, tickSeconds: 3, awake: true, showCountdown: true, showMeta: true, showSchedule: true, hourglass: true, sand: 'sand', colors: { prepare: '#8b5cf6', work: '#f97316', rest: '#0ea5e9', setRest: '#10b981' }, dialFont: 100, displayMode: 'auto', stepShort: 10, stepLong: 30, adjustStopped: true, lang: 'en', theme: 'auto', view: 'phase' };
+  var DEFAULT_SETTINGS = { sound: true, cueMode: 'tone', vibrate: true, buttonTones: true, activityCues: true, volume: 100, tickSeconds: 3, awake: true, showCountdown: true, showMeta: true, showSchedule: true, hourglass: true, sand: 'sand', colors: { prepare: '#8b5cf6', work: '#f97316', rest: '#0ea5e9', setRest: '#10b981' }, dialFontBig: 100, dialFontSmall: 100, dialFontLabel: 100, displayMode: 'auto', stepShort: 10, stepLong: 30, adjustStopped: true, lang: 'en', theme: 'auto', view: 'phase' };
 
   var CUE_MODES = ['tone', 'voice', 'voiceCues', 'toneCues'];
   var DISPLAY_MODES = ['auto', 'landscape', 'portrait'];
@@ -181,6 +263,8 @@
     out.vibrate = typeof input.vibrate === 'boolean' ? input.vibrate : DEFAULT_SETTINGS.vibrate;
     out.buttonTones = typeof input.buttonTones === 'boolean' ? input.buttonTones : DEFAULT_SETTINGS.buttonTones;
     out.activityCues = typeof input.activityCues === 'boolean' ? input.activityCues : DEFAULT_SETTINGS.activityCues;
+    var vv = input.volume;
+    out.volume = (typeof vv === 'number' && isFinite(vv)) ? Math.max(0, Math.min(100, Math.round(vv))) : DEFAULT_SETTINGS.volume;
     var ts = input.tickSeconds;
     if (typeof ts !== 'number' || !isFinite(ts)) ts = (typeof input.tick === 'boolean') ? (input.tick ? 3 : 0) : DEFAULT_SETTINGS.tickSeconds;
     out.tickSeconds = Math.max(0, Math.min(60, Math.round(ts)));
@@ -191,8 +275,11 @@
     out.hourglass = typeof input.hourglass === 'boolean' ? input.hourglass : DEFAULT_SETTINGS.hourglass;
     out.sand = cleanSand(input.sand);
     out.colors = cleanColors(input.colors);
-    var df = input.dialFont;
-    out.dialFont = (typeof df === 'number' && isFinite(df)) ? Math.max(70, Math.min(140, Math.round(df))) : DEFAULT_SETTINGS.dialFont;
+    // older backups stored one shared dial font size; it now seeds all three sizes
+    var legacyDial = (typeof input.dialFont === 'number' && isFinite(input.dialFont)) ? Math.max(70, Math.min(140, Math.round(input.dialFont))) : 100;
+    out.dialFontBig = clampDial(input.dialFontBig, legacyDial);
+    out.dialFontSmall = clampDial(input.dialFontSmall, legacyDial);
+    out.dialFontLabel = clampDial(input.dialFontLabel, legacyDial);
     // older backups stored the wide-screen choice as wideSchedule: side / below
     if (DISPLAY_MODES.indexOf(input.displayMode) !== -1) out.displayMode = input.displayMode;
     else if (input.wideSchedule === 'below') out.displayMode = 'portrait';
@@ -293,14 +380,18 @@
     pfRounds: $('pfRounds'), pfSets: $('pfSets'), pfSetRest: $('pfSetRest'), pfTotal: $('pfTotal'),
     btnDeletePlan: $('btnDeletePlan'),
     dlgSettings: $('dlgSettings'),
-    setSound: $('setSound'), setCueMode: $('setCueMode'), setVibrate: $('setVibrate'), setButtonTones: $('setButtonTones'), setActivityCues: $('setActivityCues'), setTick: $('setTick'), setAwake: $('setAwake'),
+    setSound: $('setSound'), setCueMode: $('setCueMode'), setVibrate: $('setVibrate'), setButtonTones: $('setButtonTones'), setActivityCues: $('setActivityCues'), setVolume: $('setVolume'), volumeVal: $('volumeVal'), setTick: $('setTick'), setAwake: $('setAwake'),
     audioOptions: $('audioOptions'), setDisplayMode: $('setDisplayMode'),
     setShowCountdown: $('setShowCountdown'), setShowMeta: $('setShowMeta'), setShowSchedule: $('setShowSchedule'), metaRow: $('metaRow'), scheduleSection: $('scheduleSection'),
     setHourglass: $('setHourglass'), setSand: $('setSand'), hourglass: $('hourglass'), hourglassFill: $('hourglassFill'),
     setTickCustom: $('setTickCustom'), tickCustomField: $('tickCustomField'), setSandCustom: $('setSandCustom'), sandCustomField: $('sandCustomField'),
     setColorPrepare: $('setColorPrepare'), setColorWork: $('setColorWork'), setColorRest: $('setColorRest'), setColorSetRest: $('setColorSetRest'),
-    btnResetColors: $('btnResetColors'), setDialFont: $('setDialFont'), setDialFontCustom: $('setDialFontCustom'), dialFontCustomField: $('dialFontCustomField'),
+    btnResetColors: $('btnResetColors'),
+    setDialFontBig: $('setDialFontBig'), setDialFontBigCustom: $('setDialFontBigCustom'), dialFontBigCustomField: $('dialFontBigCustomField'),
+    setDialFontSmall: $('setDialFontSmall'), setDialFontSmallCustom: $('setDialFontSmallCustom'), dialFontSmallCustomField: $('dialFontSmallCustomField'),
+    setDialFontLabel: $('setDialFontLabel'), setDialFontLabelCustom: $('setDialFontLabelCustom'), dialFontLabelCustomField: $('dialFontLabelCustomField'),
     setLang: $('setLang'), setTheme: $('setTheme'),
+    btnHelp: $('btnHelp'), dlgHelp: $('dlgHelp'),
     dlgData: $('dlgData'), dataStats: $('dataStats'), btnExport: $('btnExport'), btnImport: $('btnImport'),
     fileImport: $('fileImport'), importBox: $('importBox'), importSummary: $('importSummary'),
     btnImportReplace: $('btnImportReplace'), btnImportMerge: $('btnImportMerge'), btnImportCancel: $('btnImportCancel'),
@@ -329,8 +420,16 @@
   function countdownTone() { var m = state.data.settings.cueMode; return m === 'tone' || m === 'voiceCues'; }
   function countdownVoice() { var m = state.data.settings.cueMode; return m === 'voice' || m === 'toneCues'; }
 
+  /* Volume (0-100) scales every tone and the spoken voice; vibration is not affected. */
+  function volumeScale() {
+    var v = state.data.settings.volume;
+    return Math.max(0, Math.min(100, typeof v === 'number' ? v : 100)) / 100;
+  }
+
   function tone(freq, dur, delay, type, vol) {
     if (!state.data.settings.sound) return;
+    var level = (vol || 0.18) * volumeScale();
+    if (level <= 0.001) return;
     var ctx = ensureAudio();
     if (!ctx) return;
     try {
@@ -340,7 +439,7 @@
       osc.type = type || 'sine';
       osc.frequency.setValueAtTime(freq, t0);
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(vol || 0.18, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(level, t0 + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       osc.connect(g);
       g.connect(ctx.destination);
@@ -369,6 +468,8 @@
 
   function tickTone() {
     if (!state.data.settings.sound || !(state.data.settings.tickSeconds > 0)) return;
+    var level = 0.05 * volumeScale();
+    if (level <= 0.001) return;
     var ctx = ensureAudio();
     if (!ctx) return;
     try {
@@ -378,7 +479,7 @@
       osc.type = 'square';
       osc.frequency.setValueAtTime(920, t0);
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.005);
+      g.gain.exponentialRampToValueAtTime(level, t0 + 0.005);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.05);
       osc.connect(g);
       g.connect(ctx.destination);
@@ -389,11 +490,14 @@
 
   function speak(text) {
     if (!state.data.settings.sound) return;
+    var level = volumeScale();
+    if (level <= 0) return;
     if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
     try {
       var u = new SpeechSynthesisUtterance(text);
       u.lang = lang() === 'zh' ? 'zh-CN' : 'en-US';
       u.rate = 1.05;
+      u.volume = Math.min(1, level);
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(u);
     } catch (e) {}
@@ -752,6 +856,7 @@
       for (var j = 0; j < list.length; j++) if (list[j].kind === kind) dur = list[j].duration;
       var box = document.createElement('div');
       box.className = 'cs';
+      box.setAttribute('data-kind', kind);
       var val = document.createElement('span');
       val.className = 'cs-val';
       val.textContent = E.formatTime(dur * 1000);
@@ -1083,6 +1188,10 @@
     for (var i = 0; i < nodes.length; i++) {
       nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
     }
+    var rich = document.querySelectorAll('[data-i18n-html]');
+    for (var r = 0; r < rich.length; r++) {
+      rich[r].innerHTML = richText(t(rich[r].getAttribute('data-i18n-html')));
+    }
     var titles = document.querySelectorAll('[data-i18n-title]');
     for (var j = 0; j < titles.length; j++) {
       titles[j].title = t(titles[j].getAttribute('data-i18n-title'));
@@ -1156,14 +1265,18 @@
     for (var i = 0; i < ACTIVITY_KINDS.length; i++) {
       root.style.setProperty('--' + ACTIVITY_KINDS[i].toLowerCase(), s.colors[ACTIVITY_KINDS[i]]);
     }
-    root.style.setProperty('--dial-scale', String(s.dialFont / 100));
+    root.style.setProperty('--dial-scale-big', String(s.dialFontBig / 100));
+    root.style.setProperty('--dial-scale-small', String(s.dialFontSmall / 100));
+    root.style.setProperty('--dial-scale-label', String(s.dialFontLabel / 100));
   }
 
-  function clampDial(v) {
+  function clampDial(v, fallback) {
     var n = parseInt(v, 10);
-    if (!isFinite(n)) n = 100;
+    if (!isFinite(n)) n = (typeof fallback === 'number' && isFinite(fallback)) ? fallback : 100;
     return Math.max(70, Math.min(140, n));
   }
+
+  var DIAL_FONTS = [['Big', 'dialFontBig', 'font.big'], ['Small', 'dialFontSmall', 'font.smallTime'], ['Label', 'dialFontLabel', 'font.label']];
 
   function syncDialUi() {
     var s = state.data.settings;
@@ -1171,10 +1284,18 @@
     el.setColorWork.value = s.colors.work;
     el.setColorRest.value = s.colors.rest;
     el.setColorSetRest.value = s.colors.setRest;
-    var preset = (s.dialFont === 85 || s.dialFont === 100 || s.dialFont === 115 || s.dialFont === 130);
-    el.setDialFont.value = preset ? String(s.dialFont) : 'custom';
-    el.setDialFontCustom.value = String(s.dialFont);
-    setHidden(el.dialFontCustomField, preset);
+    DIAL_FONTS.forEach(function (pair) {
+      var v = s[pair[1]];
+      var preset = (v === 85 || v === 100 || v === 115 || v === 130);
+      var sel = el['setDialFont' + pair[0]];
+      var inp = el['setDialFont' + pair[0] + 'Custom'];
+      var fld = el['dialFont' + pair[0] + 'CustomField'];
+      sel.value = preset ? String(v) : 'custom';
+      inp.value = String(v);
+      setHidden(fld, preset);
+      sel.setAttribute('aria-label', t(pair[2]));
+      inp.setAttribute('aria-label', t(pair[2]) + ' (%)');
+    });
   }
 
   /* Landscape layout (timer left, schedule right) is used when the window is at least 900px wide,
@@ -1226,6 +1347,11 @@
     el.setCueMode.disabled = !s.sound;
     el.setTick.disabled = !s.sound;
     el.setTickCustom.disabled = !s.sound;
+    el.setVolume.value = String(s.volume);
+    el.setVolume.disabled = !s.sound;
+    el.setVolume.style.setProperty('--vol', s.volume + '%');
+    el.volumeVal.textContent = s.volume + '%';
+    el.setVolume.setAttribute('aria-label', t('settings.volume'));
     var groups = document.querySelectorAll('.audio-options, .audio-only');
     for (var i = 0; i < groups.length; i++) groups[i].classList.toggle('off', !s.sound);
   }
@@ -1551,6 +1677,11 @@
     else el.dlgPlans.setAttribute('open', '');
   });
 
+  el.btnHelp.addEventListener('click', function () {
+    if (typeof el.dlgHelp.showModal === 'function') el.dlgHelp.showModal();
+    else el.dlgHelp.setAttribute('open', '');
+  });
+
   el.btnData.addEventListener('click', function () {
     pendingImport = null;
     el.importBox.hidden = true;
@@ -1580,7 +1711,7 @@
     });
   });
 
-  [el.dlgPlan, el.dlgPlans, el.dlgSettings, el.dlgData].forEach(function (dlg) {
+  [el.dlgPlan, el.dlgPlans, el.dlgSettings, el.dlgHelp, el.dlgData].forEach(function (dlg) {
     dlg.addEventListener('click', function (e) {
       if (e.target === dlg) closeDialog(dlg);
     });
@@ -1595,6 +1726,14 @@
   }
 
   bindSetting(el.setSound, 'sound', syncAudioUi);
+  el.setVolume.addEventListener('input', function () {
+    var v = parseInt(el.setVolume.value, 10);
+    if (!isFinite(v)) v = 100;
+    state.data.settings.volume = Math.max(0, Math.min(100, v));
+    el.setVolume.style.setProperty('--vol', state.data.settings.volume + '%');
+    el.volumeVal.textContent = state.data.settings.volume + '%';
+    saveData();
+  });
   bindSetting(el.setVibrate, 'vibrate');
   bindSetting(el.setButtonTones, 'buttonTones');
   bindSetting(el.setActivityCues, 'activityCues');
@@ -1669,30 +1808,40 @@
     syncDialUi();
     saveData();
   });
-  el.setDialFont.addEventListener('change', function () {
-    var v = el.setDialFont.value;
+  function onDialFontPick(e) {
+    var name = e.target.id.replace('setDialFont', '');
+    var key = 'dialFont' + name;
+    var sel = el['setDialFont' + name];
+    var inp = el['setDialFont' + name + 'Custom'];
+    var fld = el['dialFont' + name + 'CustomField'];
+    var v = sel.value;
     if (v === 'custom') {
-      state.data.settings.dialFont = clampDial(el.setDialFontCustom.value);
-      setHidden(el.dialFontCustomField, false);
-      el.setDialFontCustom.value = String(state.data.settings.dialFont);
+      state.data.settings[key] = clampDial(inp.value);
+      setHidden(fld, false);
+      inp.value = String(state.data.settings[key]);
     } else {
-      state.data.settings.dialFont = clampDial(v);
-      setHidden(el.dialFontCustomField, true);
+      state.data.settings[key] = clampDial(v);
+      setHidden(fld, true);
     }
     applyDial();
     saveData();
-  });
-  el.setDialFontCustom.addEventListener('input', function () {
-    if (el.setDialFontCustom.value === '') return;
-    state.data.settings.dialFont = clampDial(el.setDialFontCustom.value);
-    applyDial();
-    saveData();
-  });
-  el.setDialFontCustom.addEventListener('change', function () {
-    state.data.settings.dialFont = clampDial(el.setDialFontCustom.value);
-    el.setDialFontCustom.value = String(state.data.settings.dialFont);
-    applyDial();
-    saveData();
+  }
+  DIAL_FONTS.forEach(function (pair) {
+    var sel = el['setDialFont' + pair[0]];
+    var inp = el['setDialFont' + pair[0] + 'Custom'];
+    sel.addEventListener('change', onDialFontPick);
+    inp.addEventListener('input', function () {
+      if (inp.value === '') return;
+      state.data.settings[pair[1]] = clampDial(inp.value);
+      applyDial();
+      saveData();
+    });
+    inp.addEventListener('change', function () {
+      state.data.settings[pair[1]] = clampDial(inp.value);
+      inp.value = String(state.data.settings[pair[1]]);
+      applyDial();
+      saveData();
+    });
   });
   el.setTick.addEventListener('change', function () {
     var v = el.setTick.value;
@@ -1791,7 +1940,7 @@
   document.addEventListener('keydown', function (e) {
     var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    if (el.dlgPlan.open || el.dlgPlans.open || el.dlgSettings.open || el.dlgData.open) return;
+    if (el.dlgPlan.open || el.dlgPlans.open || el.dlgSettings.open || el.dlgHelp.open || el.dlgData.open) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'Space') {
       e.preventDefault();

@@ -1,3 +1,9 @@
+/*
+ * T-timer — interval timer for HIIT, Tabata and circuit training.
+ * Copyright (C) 2026 qtgt (https://github.com/qtgt)
+ * Free software under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
+ * Distributed WITHOUT ANY WARRANTY; see LICENSE for the full terms.
+ */
 package com.qtgt.ttimer
 
 object I18n {
@@ -24,14 +30,17 @@ object I18n {
         "history.title" to "History", "history.clear" to "Clear",
         "history.empty" to "No sessions yet. Finished workouts show up here.",
         "settings.title" to "Settings", "settings.sound" to "Sound cues", "settings.voice" to "Voice prompts",
-        "settings.vibrate" to "Vibration", "settings.tick" to "Tick in the last 3 seconds",
+        "settings.vibrate" to "Vibration", "settings.tick" to "Tick before the end",
         "settings.awake" to "Keep screen on while running", "settings.language" to "Language",
         "settings.theme" to "Theme", "settings.themeAuto" to "System", "settings.themeLight" to "Light",
         "settings.themeDark" to "Dark",
         "settings.display" to "On screen", "settings.showCountdown" to "Countdown in the dial",
         "settings.showMeta" to "Next & total left", "settings.showSchedule" to "Schedule below the dial",
         "settings.hourglass" to "Hourglass fill", "settings.sand" to "Hourglass colour",
-        "sand.sand" to "Sand", "sand.slate" to "Slate", "sand.mint" to "Mint", "sand.rose" to "Rose",
+        "settings.sandCustom" to "Custom colour",
+        "sand.sand" to "Sand", "sand.slate" to "Slate", "sand.mint" to "Mint", "sand.rose" to "Rose", "sand.custom" to "Custom…",
+        "tick.off" to "Off", "tick.3" to "3 seconds", "tick.5" to "5 seconds", "tick.10" to "10 seconds",
+        "tick.custom" to "Custom…", "tick.customLabel" to "Seconds before the end",
         "data.open" to "Backup & restore", "data.title" to "Backup & restore", "data.export" to "Export backup",
         "data.import" to "Import backup", "data.replace" to "Replace current data",
         "data.merge" to "Merge plans & history", "data.erase" to "Erase all data",
@@ -77,14 +86,17 @@ object I18n {
         "history.title" to "记录", "history.clear" to "清空",
         "history.empty" to "还没有记录，完整做完一次训练会出现在这里。",
         "settings.title" to "设置", "settings.sound" to "提示音", "settings.voice" to "语音口令",
-        "settings.vibrate" to "震动", "settings.tick" to "最后 3 秒滴答",
+        "settings.vibrate" to "震动", "settings.tick" to "结束前滴答提示",
         "settings.awake" to "运行时保持屏幕常亮", "settings.language" to "语言",
         "settings.theme" to "主题", "settings.themeAuto" to "跟随系统", "settings.themeLight" to "浅色",
         "settings.themeDark" to "深色",
         "settings.display" to "界面显示", "settings.showCountdown" to "表盘中间显示倒计时",
         "settings.showMeta" to "下一段与总剩余", "settings.showSchedule" to "表盘下方的安排",
         "settings.hourglass" to "表盘沙漏", "settings.sand" to "沙漏颜色",
-        "sand.sand" to "沙金", "sand.slate" to "雾灰", "sand.mint" to "薄荷", "sand.rose" to "玫瑰",
+        "settings.sandCustom" to "自定义颜色",
+        "sand.sand" to "沙金", "sand.slate" to "雾灰", "sand.mint" to "薄荷", "sand.rose" to "玫瑰", "sand.custom" to "自定义…",
+        "tick.off" to "关闭", "tick.3" to "3 秒", "tick.5" to "5 秒", "tick.10" to "10 秒",
+        "tick.custom" to "自定义…", "tick.customLabel" to "结束前秒数",
         "data.open" to "备份与还原", "data.title" to "备份与还原", "data.export" to "导出备份",
         "data.import" to "导入备份", "data.replace" to "替换现有数据",
         "data.merge" to "合并方案和记录", "data.erase" to "清空全部数据",

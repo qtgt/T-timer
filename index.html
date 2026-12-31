@@ -1,10 +1,18 @@
 <!DOCTYPE html>
+<!--
+  T-timer — interval timer for HIIT, Tabata and circuit training.
+  Copyright (C) 2026 qtgt (https://github.com/qtgt)
+  Free software under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
+  Distributed WITHOUT ANY WARRANTY; see LICENSE for the full terms.
+-->
 <html lang="en" data-display="auto" data-layout="below" data-schedule="1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
 <meta name="description" content="T-timer — interval timer for HIIT, Tabata and workouts. Works offline, installs as an app, backups as JSON.">
+<meta name="author" content="qtgt">
+<link rel="license" href="https://www.gnu.org/licenses/gpl-3.0.html">
 <title>T-timer</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
@@ -115,6 +123,13 @@
     </section>
 
     <p class="hotkeys" data-i18n="hotkeys"></p>
+    <p class="copyright">
+      <span>© 2026 <a href="https://github.com/qtgt" target="_blank" rel="noopener noreferrer">qtgt</a></span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/qtgt/T-timer/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="copyright.license">Free software under GPL-3.0-or-later</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="https://github.com/qtgt/T-timer" target="_blank" rel="noopener noreferrer" data-i18n="copyright.source">Source code</a>
+    </p>
   </main>
 </div>
 
@@ -244,6 +259,13 @@
     </label>
   </div>
   <div class="setting-grid audio-options" id="audioOptions">
+    <label class="field full volume-field">
+      <span class="volume-head">
+        <span data-i18n="settings.volume">Volume</span>
+        <output id="volumeVal" for="setVolume">100%</output>
+      </span>
+      <input id="setVolume" type="range" min="0" max="100" step="5" value="100">
+    </label>
     <label class="field full">
       <span data-i18n="settings.cueMode">Cue style</span>
       <select id="setCueMode">
@@ -346,27 +368,120 @@
   </div>
   <button id="btnResetColors" class="btn small subtle" type="button" data-i18n="settings.colorsReset">Reset colours</button>
   <div class="setting-grid dial-font">
-    <label class="field">
-      <span data-i18n="settings.dialFont">Dial font size</span>
-      <select id="setDialFont">
-        <option value="85" data-i18n="font.small">Small</option>
-        <option value="100" data-i18n="font.normal">Standard</option>
-        <option value="115" data-i18n="font.large">Large</option>
-        <option value="130" data-i18n="font.xlarge">Extra large</option>
-        <option value="custom" data-i18n="font.custom">Custom…</option>
-      </select>
-    </label>
-    <label class="field" id="dialFontCustomField" hidden>
-      <span data-i18n="font.customLabel">Dial font size (%)</span>
-      <input id="setDialFontCustom" type="number" min="70" max="140" step="5" inputmode="numeric" value="100">
-    </label>
+    <p class="setting-sub full" data-i18n="settings.dialFonts">Dial font sizes</p>
   </div>
-  <hr class="sep">
-  <button id="btnData" class="btn ghost block" type="button" data-i18n="data.open">Backup &amp; data</button>
+  <div class="dial-fonts">
+    <div class="font-row">
+      <span class="font-name" data-i18n="font.big">Big time</span>
+      <div class="font-ctrl">
+        <select id="setDialFontBig" aria-label="Big time">
+          <option value="85" data-i18n="font.small">Small</option>
+          <option value="100" data-i18n="font.normal">Standard</option>
+          <option value="115" data-i18n="font.large">Large</option>
+          <option value="130" data-i18n="font.xlarge">Extra large</option>
+          <option value="custom" data-i18n="font.custom">Custom…</option>
+        </select>
+        <label class="font-custom" id="dialFontBigCustomField" hidden>
+          <input id="setDialFontBigCustom" type="number" min="70" max="140" step="5" inputmode="numeric" value="100" aria-label="Big time (%)">
+          <span>%</span>
+        </label>
+      </div>
+    </div>
+    <div class="font-row">
+      <span class="font-name" data-i18n="font.smallTime">Small time</span>
+      <div class="font-ctrl">
+        <select id="setDialFontSmall" aria-label="Small time">
+          <option value="85" data-i18n="font.small">Small</option>
+          <option value="100" data-i18n="font.normal">Standard</option>
+          <option value="115" data-i18n="font.large">Large</option>
+          <option value="130" data-i18n="font.xlarge">Extra large</option>
+          <option value="custom" data-i18n="font.custom">Custom…</option>
+        </select>
+        <label class="font-custom" id="dialFontSmallCustomField" hidden>
+          <input id="setDialFontSmallCustom" type="number" min="70" max="140" step="5" inputmode="numeric" value="100" aria-label="Small time (%)">
+          <span>%</span>
+        </label>
+      </div>
+    </div>
+    <div class="font-row">
+      <span class="font-name" data-i18n="font.label">Activity text</span>
+      <div class="font-ctrl">
+        <select id="setDialFontLabel" aria-label="Activity text">
+          <option value="85" data-i18n="font.small">Small</option>
+          <option value="100" data-i18n="font.normal">Standard</option>
+          <option value="115" data-i18n="font.large">Large</option>
+          <option value="130" data-i18n="font.xlarge">Extra large</option>
+          <option value="custom" data-i18n="font.custom">Custom…</option>
+        </select>
+        <label class="font-custom" id="dialFontLabelCustomField" hidden>
+          <input id="setDialFontLabelCustom" type="number" min="70" max="140" step="5" inputmode="numeric" value="100" aria-label="Activity text (%)">
+          <span>%</span>
+        </label>
+      </div>
+    </div>
+  </div>
+  <h3 class="setting-title" data-i18n="settings.more">Help &amp; data</h3>
+  <div class="data-actions">
+    <button id="btnHelp" class="btn ghost block" type="button" data-i18n="help.open">How to use</button>
+    <button id="btnData" class="btn ghost block" type="button" data-i18n="data.open">Backup &amp; data</button>
+  </div>
   <div class="sheet-actions">
     <span class="spacer"></span>
     <button type="button" class="btn primary" data-close="dlgSettings" data-i18n="common.done">Done</button>
   </div>
+</dialog>
+
+<!-- help -->
+<dialog id="dlgHelp" class="sheet help">
+  <div class="sheet-head">
+    <h2 data-i18n="help.title">How to use</h2>
+    <button type="button" class="icon-btn close" data-close="dlgHelp" aria-label="Close">✕</button>
+  </div>
+  <section class="help-section">
+    <h4 data-i18n="help.quickTitle">Start a workout</h4>
+    <p data-i18n-html="help.quick"></p>
+  </section>
+  <section class="help-section">
+    <h4 data-i18n="help.termsTitle">Terms used here</h4>
+    <dl class="help-terms">
+      <div class="term"><dt data-i18n-html="help.termRepT"></dt><dd data-i18n-html="help.termRep"></dd></div>
+      <div class="term"><dt data-i18n-html="help.termRoundT"></dt><dd data-i18n-html="help.termRound"></dd></div>
+      <div class="term"><dt data-i18n-html="help.termSetT"></dt><dd data-i18n-html="help.termSet"></dd></div>
+      <div class="term"><dt data-i18n-html="help.termSetRestT"></dt><dd data-i18n-html="help.termSetRest"></dd></div>
+      <div class="term"><dt data-i18n-html="help.termPrepareT"></dt><dd data-i18n-html="help.termPrepare"></dd></div>
+      <div class="term"><dt data-i18n-html="help.termWorkT"></dt><dd data-i18n-html="help.termWork"></dd></div>
+      <div class="term"><dt data-i18n-html="help.termRestT"></dt><dd data-i18n-html="help.termRest"></dd></div>
+      <div class="term"><dt data-i18n-html="help.termViewsT"></dt><dd data-i18n-html="help.termViews"></dd></div>
+    </dl>
+  </section>
+  <section class="help-section">
+    <h4 data-i18n="help.dialTitle">Reading the dial</h4>
+    <p data-i18n-html="help.dial"></p>
+  </section>
+  <section class="help-section">
+    <h4 data-i18n="help.scheduleTitle">Schedule</h4>
+    <p data-i18n-html="help.schedule"></p>
+  </section>
+  <section class="help-section">
+    <h4 data-i18n="help.adjustTitle">Adjusting time on the fly</h4>
+    <p data-i18n-html="help.adjust"></p>
+  </section>
+  <section class="help-section">
+    <h4 data-i18n="help.cuesTitle">Cues</h4>
+    <p data-i18n-html="help.cues"></p>
+  </section>
+  <section class="help-section">
+    <h4 data-i18n="help.settingsTitle">Display and look</h4>
+    <p data-i18n-html="help.settings"></p>
+  </section>
+  <section class="help-section">
+    <h4 data-i18n="help.backupTitle">Backup &amp; restore</h4>
+    <p data-i18n-html="help.backup"></p>
+  </section>
+  <section class="help-section">
+    <h4 data-i18n="help.licenseTitle">License</h4>
+    <p data-i18n-html="help.license"></p>
+  </section>
 </dialog>
 
 <!-- backup -->

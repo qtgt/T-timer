@@ -1,3 +1,9 @@
+/*
+ * T-timer — interval timer for HIIT, Tabata and circuit training.
+ * Copyright (C) 2026 qtgt (https://github.com/qtgt)
+ * Free software under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
+ * Distributed WITHOUT ANY WARRANTY; see LICENSE for the full terms.
+ */
 package com.qtgt.ttimer
 
 import org.junit.Assert.assertEquals
@@ -29,7 +35,8 @@ class StoreTest {
         assertEquals("en", d.settings.lang)
         assertEquals("auto", d.settings.theme)
         assertEquals("phase", d.settings.view)
-        assertTrue(d.settings.sound && d.settings.vibrate && d.settings.awake && d.settings.tick)
+        assertTrue(d.settings.sound && d.settings.vibrate && d.settings.awake)
+        assertEquals(3, d.settings.tickSeconds)
         assertEquals(false, d.settings.voice)
         assertTrue(d.settings.showCountdown && d.settings.showMeta && d.settings.showSchedule && d.settings.hourglass)
         assertEquals("sand", d.settings.sand)
@@ -217,7 +224,7 @@ class StoreTest {
     @Test
     fun settingsAreSanitized() {
         val s = Store.sanitizeSettings(mapOf(
-            "sound" to "yes", "voice" to true, "vibrate" to false, "tick" to 1,
+            "sound" to "yes", "voice" to true, "vibrate" to false, "tickSeconds" to 99,
             "awake" to false, "hourglass" to false, "sand" to "neon", "lang" to "fr", "theme" to "dark", "view" to "weird"
         ))
         assertEquals(false, s.hourglass)
@@ -225,7 +232,7 @@ class StoreTest {
         assertEquals(true, s.sound)
         assertEquals(true, s.voice)
         assertEquals(false, s.vibrate)
-        assertEquals(true, s.tick)
+        assertEquals(60, s.tickSeconds)
         assertEquals(false, s.awake)
         assertEquals("en", s.lang)
         assertEquals("dark", s.theme)
@@ -236,6 +243,40 @@ class StoreTest {
         assertEquals("mint", Store.sanitizeSettings(mapOf("sand" to "mint")).sand)
         assertEquals("rose", Store.sanitizeSettings(mapOf("sand" to "rose")).sand)
         assertEquals("slate", Store.sanitizeSettings(mapOf("sand" to "slate")).sand)
+        // custom sand colours must be full #rrggbb and are stored in lower case
+        assertEquals("#22c55e", Store.sanitizeSettings(mapOf("sand" to "#22C55E")).sand)
+        assertEquals("sand", Store.sanitizeSettings(mapOf("sand" to "#12345")).sand)
+        assertEquals("sand", Store.sanitizeSettings(mapOf("sand" to "#gggggg")).sand)
+        assertEquals("sand", Store.sanitizeSettings(mapOf("sand" to "22c55e")).sand)
+    }
+
+    @Test
+    fun tickSecondsAcceptsPresetsCustomAndTheOldSwitch() {
+        assertEquals(0, Store.sanitizeSettings(mapOf("tickSeconds" to 0)).tickSeconds)
+        assertEquals(5, Store.sanitizeSettings(mapOf("tickSeconds" to 5)).tickSeconds)
+        assertEquals(7, Store.sanitizeSettings(mapOf("tickSeconds" to 7)).tickSeconds)
+        assertEquals(60, Store.sanitizeSettings(mapOf("tickSeconds" to 999)).tickSeconds)
+        assertEquals(0, Store.sanitizeSettings(mapOf("tickSeconds" to -4)).tickSeconds)
+        // backups written before the dropdown existed carry a boolean "tick"
+        assertEquals(3, Store.sanitizeSettings(mapOf("tick" to true)).tickSeconds)
+        assertEquals(0, Store.sanitizeSettings(mapOf("tick" to false)).tickSeconds)
+        // a numeric tickSeconds wins over a stale boolean
+        assertEquals(10, Store.sanitizeSettings(mapOf("tickSeconds" to 10, "tick" to false)).tickSeconds)
+        // a non-numeric tickSeconds falls back to the boolean
+        assertEquals(0, Store.sanitizeSettings(mapOf("tickSeconds" to "soon", "tick" to false)).tickSeconds)
+        assertEquals(3, Store.sanitizeSettings(mapOf("tickSeconds" to "soon")).tickSeconds)
+    }
+
+    @Test
+    fun customTickAndSandSurviveBackupAndReload() {
+        val data = sampleData().copy(settings = Settings(tickSeconds = 7, sand = "#22c55e", hourglass = true))
+        val text = Store.encodeBackup(data, "2026-12-31T12:00:00.000Z")
+        assertTrue(text.contains("\"tickSeconds\": 7"))
+        assertTrue(text.contains("\"sand\": \"#22c55e\""))
+        val back = Store.parseBackup(text)
+        assertEquals(7, back.settings!!.tickSeconds)
+        assertEquals("#22c55e", back.settings!!.sand)
+        assertEquals(data.settings, Store.decodeLocal(Store.encodeLocal(data)).settings)
     }
 
     @Test

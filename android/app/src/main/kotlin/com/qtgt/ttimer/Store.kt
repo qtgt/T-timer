@@ -1,3 +1,9 @@
+/*
+ * T-timer — interval timer for HIIT, Tabata and circuit training.
+ * Copyright (C) 2026 qtgt (https://github.com/qtgt)
+ * Free software under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
+ * Distributed WITHOUT ANY WARRANTY; see LICENSE for the full terms.
+ */
 package com.qtgt.ttimer
 
 const val APP_ID = "T-timer"
@@ -8,7 +14,7 @@ data class Settings(
     val sound: Boolean = true,
     val voice: Boolean = false,
     val vibrate: Boolean = true,
-    val tick: Boolean = true,
+    val tickSeconds: Int = 3,
     val awake: Boolean = true,
     val showCountdown: Boolean = true,
     val showMeta: Boolean = true,
@@ -83,6 +89,23 @@ object Store {
 
     private fun str(v: Any?, fallback: String): String = v as? String ?: fallback
 
+    /** Seconds before the end for the tick cue; 0 turns it off. Accepts the old boolean "tick" too. */
+    private fun readTickSeconds(raw: Map<String, Any?>, fallback: Int): Int {
+        val v = raw["tickSeconds"]
+        if (v is Number) return v.toInt().coerceIn(0, 60)
+        val legacy = raw["tick"]
+        if (legacy is Boolean) return if (legacy) 3 else 0
+        return fallback
+    }
+
+    /** Sand presets, or a custom "#rrggbb" colour; anything else falls back to the default. */
+    private fun readSand(v: Any?): String {
+        val s = (v as? String)?.trim()?.lowercase() ?: return "sand"
+        if (s == "slate" || s == "mint" || s == "rose" || s == "sand") return s
+        if (s.length == 7 && s[0] == '#' && s.substring(1).all { it in '0'..'9' || it in 'a'..'f' }) return s
+        return "sand"
+    }
+
     fun sanitizeSettings(raw: Map<String, Any?>?): Settings {
         val d = Settings()
         if (raw == null) return d
@@ -90,13 +113,13 @@ object Store {
             sound = bool(raw["sound"], d.sound),
             voice = bool(raw["voice"], d.voice),
             vibrate = bool(raw["vibrate"], d.vibrate),
-            tick = bool(raw["tick"], d.tick),
+            tickSeconds = readTickSeconds(raw, d.tickSeconds),
             awake = bool(raw["awake"], d.awake),
             showCountdown = bool(raw["showCountdown"], d.showCountdown),
             showMeta = bool(raw["showMeta"], d.showMeta),
             showSchedule = bool(raw["showSchedule"], d.showSchedule),
             hourglass = bool(raw["hourglass"], d.hourglass),
-            sand = when (raw["sand"]) { "slate", "mint", "rose" -> raw["sand"] as String; else -> "sand" },
+            sand = readSand(raw["sand"]),
             lang = if (raw["lang"] == "zh") "zh" else "en",
             theme = when (raw["theme"]) { "light", "dark" -> raw["theme"] as String; else -> "auto" },
             view = if (raw["view"] == "cycle") "cycle" else "phase"
@@ -167,7 +190,7 @@ object Store {
     )
 
     fun settingsToMap(s: Settings): Map<String, Any?> = linkedMapOf(
-        "sound" to s.sound, "voice" to s.voice, "vibrate" to s.vibrate, "tick" to s.tick,
+        "sound" to s.sound, "voice" to s.voice, "vibrate" to s.vibrate, "tickSeconds" to s.tickSeconds,
         "awake" to s.awake, "showCountdown" to s.showCountdown, "showMeta" to s.showMeta,
         "showSchedule" to s.showSchedule, "hourglass" to s.hourglass, "sand" to s.sand,
         "lang" to s.lang, "theme" to s.theme, "view" to s.view

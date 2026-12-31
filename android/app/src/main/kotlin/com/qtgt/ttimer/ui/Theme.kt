@@ -1,3 +1,9 @@
+/*
+ * T-timer — interval timer for HIIT, Tabata and circuit training.
+ * Copyright (C) 2026 qtgt (https://github.com/qtgt)
+ * Free software under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
+ * Distributed WITHOUT ANY WARRANTY; see LICENSE for the full terms.
+ */
 package com.qtgt.ttimer.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -82,6 +88,14 @@ val DarkAppColors = AppColors(
 fun withSand(base: AppColors, sand: String, dark: Boolean): AppColors {
     val ink: Color
     val fill: Color
+    if (sand.length == 7 && sand[0] == '#') {
+        val rgb = sand.substring(1).toLongOrNull(16)
+        if (rgb != null) {
+            fill = Color((0xFF000000L or rgb).toInt())
+            ink = if (dark) blend(fill, Color.White, 0.10f) else blend(fill, Color.Black, 0.34f)
+            return base.copy(sandInk = ink, sandFill = fill)
+        }
+    }
     when (sand) {
         "slate" -> if (dark) { ink = Color(0xFFA9B8D6); fill = ink } else { ink = Color(0xFF475569); fill = Color(0xFF7C8DB0) }
         "mint" -> if (dark) { ink = Color(0xFF5EEAD4); fill = Color(0xFF34D399) } else { ink = Color(0xFF047857); fill = Color(0xFF34D399) }
@@ -90,6 +104,13 @@ fun withSand(base: AppColors, sand: String, dark: Boolean): AppColors {
     }
     return base.copy(sandInk = ink, sandFill = fill)
 }
+
+private fun blend(a: Color, b: Color, t: Float): Color = Color(
+    red = a.red + (b.red - a.red) * t,
+    green = a.green + (b.green - a.green) * t,
+    blue = a.blue + (b.blue - a.blue) * t,
+    alpha = 1f
+)
 
 val LocalAppColors = staticCompositionLocalOf { LightAppColors }
 

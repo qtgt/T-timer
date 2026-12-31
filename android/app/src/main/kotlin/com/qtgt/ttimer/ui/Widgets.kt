@@ -1,5 +1,12 @@
+/*
+ * T-timer — interval timer for HIIT, Tabata and circuit training.
+ * Copyright (C) 2026 qtgt (https://github.com/qtgt)
+ * Free software under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
+ * Distributed WITHOUT ANY WARRANTY; see LICENSE for the full terms.
+ */
 package com.qtgt.ttimer.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,11 +28,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -258,6 +271,83 @@ fun PillSwitch(options: List<Pair<String, String>>, selected: String, modifier: 
         }
     }
 }
+
+/** Compact dropdown menu: shows the current choice as a pill and opens a list of options. */
+@Composable
+fun Dropdown(options: List<Pair<String, String>>, selected: String, modifier: Modifier = Modifier, onSelect: (String) -> Unit) {
+    val c = colors
+    var open by remember { mutableStateOf(false) }
+    val label = options.firstOrNull { it.first == selected }?.second ?: selected
+    Box(modifier) {
+        Row(
+            Modifier
+                .height(38.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(c.surface2)
+                .border(1.dp, c.line, RoundedCornerShape(12.dp))
+                .clickable { open = true }
+                .padding(start = 12.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(label, color = c.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Spacer(Modifier.width(5.dp))
+            Text("▾", color = c.muted, fontSize = 12.sp)
+        }
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            shape = RoundedCornerShape(14.dp),
+            containerColor = c.surface,
+            border = BorderStroke(1.dp, c.line)
+        ) {
+            for ((value, text) in options) {
+                val on = value == selected
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text,
+                            color = if (on) Palette.Work else c.text,
+                            fontSize = 14.sp,
+                            fontWeight = if (on) FontWeight.Bold else FontWeight.Medium
+                        )
+                    },
+                    trailingIcon = if (on) {
+                        { Text("✓", color = Palette.Work, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+                    } else {
+                        null
+                    },
+                    onClick = {
+                        open = false
+                        onSelect(value)
+                    }
+                )
+            }
+        }
+    }
+}
+
+/** Label on the left, dropdown on the right — the settings row for choice fields. */
+@Composable
+fun SelectRow(title: String, options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
+    val c = colors
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(title, color = c.text, fontSize = 15.sp, modifier = Modifier.weight(1f).padding(end = 8.dp))
+        Dropdown(options, selected, onSelect = onSelect)
+    }
+}
+
+/** Shared colours for the text fields in the sheets. */
+@Composable
+fun ttFieldColors() = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+    focusedTextColor = colors.text, unfocusedTextColor = colors.text,
+    focusedBorderColor = Palette.Work, unfocusedBorderColor = colors.line,
+    focusedLabelColor = Palette.Work, unfocusedLabelColor = colors.muted,
+    cursorColor = Palette.Work,
+    focusedContainerColor = colors.surface, unfocusedContainerColor = colors.surface
+)
 
 @Composable
 private fun CycleStats(segments: List<Segment>, snap: Snapshot, lang: String) {

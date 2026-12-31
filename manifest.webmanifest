@@ -2,6 +2,8 @@
   "name": "T-timer",
   "short_name": "T-timer",
   "description": "Interval timer for HIIT, Tabata and workouts. Works offline and backs up to JSON.",
+  "author": "qtgt (https://github.com/qtgt)",
+  "license": "GPL-3.0-or-later",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
