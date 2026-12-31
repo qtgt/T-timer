@@ -65,7 +65,8 @@
           <g id="cycleArcs"></g>
           <circle id="cycleDot" class="cycle-dot" cx="150" cy="18" r="7.5"></circle>
         </svg>
-        <div class="ring-center">
+        <div id="hourglass" class="hourglass" aria-hidden="true"><div id="hourglassFill" class="hourglass-fill"></div></div>
+      <div class="ring-center">
           <div id="cycleStats" class="cycle-stats" hidden></div>
           <div id="timeText" class="time">00:10</div>
           <div id="subText" class="sub">Get ready</div>
@@ -205,7 +206,7 @@
   <h3 class="setting-title" data-i18n="settings.display">On screen</h3>
   <div class="setting-list">
     <label class="switch-row">
-      <span data-i18n="settings.showCountdown">Countdown in the ring</span>
+      <span data-i18n="settings.showCountdown">Countdown in the dial</span>
       <input id="setShowCountdown" type="checkbox" class="switch">
     </label>
     <label class="switch-row">
@@ -215,6 +216,21 @@
     <label class="switch-row">
       <span data-i18n="settings.showSchedule">Schedule below the dial</span>
       <input id="setShowSchedule" type="checkbox" class="switch">
+    </label>
+    <label class="switch-row">
+      <span data-i18n="settings.hourglass">Hourglass fill</span>
+      <input id="setHourglass" type="checkbox" class="switch">
+    </label>
+  </div>
+  <div class="setting-grid">
+    <label class="field">
+      <span data-i18n="settings.sand">Hourglass colour</span>
+      <select id="setSand">
+        <option value="sand" data-i18n="sand.sand">Sand</option>
+        <option value="slate" data-i18n="sand.slate">Slate</option>
+        <option value="mint" data-i18n="sand.mint">Mint</option>
+        <option value="rose" data-i18n="sand.rose">Rose</option>
+      </select>
     </label>
   </div>
   <div class="setting-grid">

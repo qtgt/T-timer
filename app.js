@@ -27,9 +27,11 @@
       'view.phase': 'Phase', 'view.cycle': 'Round',
       'settings.title': 'Settings', 'settings.sound': 'Sound cues', 'settings.voice': 'Voice prompts', 'settings.vibrate': 'Vibration', 'settings.tick': 'Tick in the last 3 seconds', 'settings.awake': 'Keep screen on while running',
       'settings.language': 'Language', 'settings.theme': 'Theme', 'settings.themeAuto': 'System', 'settings.themeLight': 'Light', 'settings.themeDark': 'Dark',
-      'settings.display': 'On screen', 'settings.showCountdown': 'Countdown in the ring',
+      'settings.display': 'On screen', 'settings.showCountdown': 'Countdown in the dial',
       'settings.showMeta': 'Next & total left', 'settings.showSchedule': 'Schedule below the dial',
-      'data.button': 'Backup', 'data.open': 'Backup & data', 'data.title': 'Backup & data', 'data.export': 'Export backup', 'data.import': 'Import backup', 'data.replace': 'Replace current data', 'data.merge': 'Merge plans & history',
+      'settings.hourglass': 'Hourglass fill', 'settings.sand': 'Hourglass colour',
+      'sand.sand': 'Sand', 'sand.slate': 'Slate', 'sand.mint': 'Mint', 'sand.rose': 'Rose',
+      'data.button': 'Backup', 'data.open': 'Backup & restore', 'data.title': 'Backup & restore', 'data.export': 'Export backup', 'data.import': 'Import backup', 'data.replace': 'Replace current data', 'data.merge': 'Merge plans & history',
       'data.erase': 'Erase all data', 'data.stats': '{plans} plans · {sessions} sessions', 'data.stored': 'Everything is kept in this browser. Export a backup before clearing site data or moving to another device.',
       'data.preview': 'This backup contains {plans} plans and {sessions} sessions, exported {date}.',
       'common.cancel': 'Cancel', 'common.done': 'Done',
@@ -57,9 +59,11 @@
       'view.phase': '单段', 'view.cycle': '整轮',
       'settings.title': '设置', 'settings.sound': '提示音', 'settings.voice': '语音口令', 'settings.vibrate': '震动', 'settings.tick': '最后 3 秒滴答', 'settings.awake': '运行时保持屏幕常亮',
       'settings.language': '语言', 'settings.theme': '主题', 'settings.themeAuto': '跟随系统', 'settings.themeLight': '浅色', 'settings.themeDark': '深色',
-      'settings.display': '界面显示', 'settings.showCountdown': '圆环中间显示倒计时',
-      'settings.showMeta': '显示下一段和总剩余', 'settings.showSchedule': '显示表盘下方进度安排',
-      'data.button': '备份', 'data.open': '备份与数据', 'data.title': '备份与数据', 'data.export': '导出备份', 'data.import': '导入备份', 'data.replace': '替换现有数据', 'data.merge': '合并方案和记录',
+      'settings.display': '界面显示', 'settings.showCountdown': '表盘中间显示倒计时',
+      'settings.showMeta': '下一段与总剩余', 'settings.showSchedule': '表盘下方的安排',
+      'settings.hourglass': '表盘沙漏', 'settings.sand': '沙漏颜色',
+      'sand.sand': '沙金', 'sand.slate': '雾灰', 'sand.mint': '薄荷', 'sand.rose': '玫瑰',
+      'data.button': '备份', 'data.open': '备份与还原', 'data.title': '备份与还原', 'data.export': '导出备份', 'data.import': '导入备份', 'data.replace': '替换现有数据', 'data.merge': '合并方案和记录',
       'data.erase': '清空全部数据', 'data.stats': '{plans} 个方案 · {sessions} 条记录', 'data.stored': '数据存在当前浏览器里。清站点数据或换设备之前先导出备份。',
       'data.preview': '这份备份包含 {plans} 个方案、{sessions} 条记录，导出于 {date}。',
       'common.cancel': '取消', 'common.done': '完成',
@@ -89,7 +93,7 @@
 
   /* ---------------- data ---------------- */
 
-  var DEFAULT_SETTINGS = { sound: true, voice: false, vibrate: true, tick: true, awake: true, showCountdown: true, showMeta: true, showSchedule: true, lang: 'en', theme: 'auto', view: 'phase' };
+  var DEFAULT_SETTINGS = { sound: true, voice: false, vibrate: true, tick: true, awake: true, showCountdown: true, showMeta: true, showSchedule: true, hourglass: true, sand: 'sand', lang: 'en', theme: 'auto', view: 'phase' };
 
   function defaultPlans(l) {
     var names = (I18N[l] || I18N.en).defaults;
@@ -118,6 +122,8 @@
     out.showCountdown = typeof input.showCountdown === 'boolean' ? input.showCountdown : DEFAULT_SETTINGS.showCountdown;
     out.showMeta = typeof input.showMeta === 'boolean' ? input.showMeta : DEFAULT_SETTINGS.showMeta;
     out.showSchedule = typeof input.showSchedule === 'boolean' ? input.showSchedule : DEFAULT_SETTINGS.showSchedule;
+    out.hourglass = typeof input.hourglass === 'boolean' ? input.hourglass : DEFAULT_SETTINGS.hourglass;
+    out.sand = (input.sand === 'slate' || input.sand === 'mint' || input.sand === 'rose') ? input.sand : 'sand';
     out.lang = input.lang === 'zh' ? 'zh' : 'en';
     out.theme = (input.theme === 'light' || input.theme === 'dark') ? input.theme : 'auto';
     out.view = input.view === 'cycle' ? 'cycle' : 'phase';
@@ -210,6 +216,7 @@
     dlgSettings: $('dlgSettings'),
     setSound: $('setSound'), setVoice: $('setVoice'), setVibrate: $('setVibrate'), setTick: $('setTick'), setAwake: $('setAwake'),
     setShowCountdown: $('setShowCountdown'), setShowMeta: $('setShowMeta'), setShowSchedule: $('setShowSchedule'), metaRow: $('metaRow'), scheduleSection: $('scheduleSection'),
+    setHourglass: $('setHourglass'), setSand: $('setSand'), hourglass: $('hourglass'), hourglassFill: $('hourglassFill'),
     setLang: $('setLang'), setTheme: $('setTheme'),
     dlgData: $('dlgData'), dataStats: $('dataStats'), btnExport: $('btnExport'), btnImport: $('btnImport'),
     fileImport: $('fileImport'), importBox: $('importBox'), importSummary: $('importSummary'),
@@ -760,11 +767,16 @@
     }
   }
 
+  function setHourglass(remainingFraction) {
+    var f = Math.max(0, Math.min(1, remainingFraction));
+    el.hourglassFill.style.height = (f * 100).toFixed(1) + '%';
+  }
+
   function renderSnapshot(snap) {
     var plan = session.plan;
     if (snap.finished) {
+      setHourglass(0);
       el.timerCard.dataset.phase = 'done';
-      setLive('done');
       el.phaseBadge.textContent = phaseLabel('done');
       el.timeText.textContent = '00:00';
       el.subText.textContent = t('speak.done');
@@ -780,8 +792,8 @@
       return;
     }
     var seg = snap.segment;
+    setHourglass(1 - snap.progress);
     el.timerCard.dataset.phase = seg.kind;
-    setLive(seg.kind);
     el.phaseBadge.textContent = phaseLabel(seg.kind);
     el.timeText.textContent = E.formatTime(snap.remainingMs);
     el.subText.textContent = phaseLabel(seg.kind);
@@ -810,8 +822,8 @@
     var first = segs[0];
     var total = E.totalMs(plan);
     el.activePlanName.textContent = plan.name;
+    setHourglass(1);
     el.timerCard.dataset.phase = first.kind;
-    setLive(first.kind);
     el.phaseBadge.textContent = phaseLabel(first.kind);
     el.timeText.textContent = E.formatTime(first.duration * 1000);
     el.subText.textContent = phaseLabel(first.kind);
@@ -956,9 +968,10 @@
     else if (mq.addListener) mq.addListener(onScheme);
   }
 
-  /* Countdown digits and the T in the brand mark share the live phase colour. */
-  function setLive(kind) {
-    document.documentElement.style.setProperty('--live', 'var(--' + kind + ')');
+  /* Countdown digits, hourglass fill and the T in the brand mark share one sand colour. */
+  function applySand() {
+    var sand = state.data.settings.sand;
+    document.documentElement.setAttribute('data-sand', (sand === 'slate' || sand === 'mint' || sand === 'rose') ? sand : 'sand');
   }
 
   function applyDisplay() {
@@ -966,6 +979,7 @@
     setHidden(el.timeText, !s.showCountdown);
     setHidden(el.metaRow, !s.showMeta);
     setHidden(el.scheduleSection, !s.showSchedule);
+    setHidden(el.hourglass, !s.hourglass);
   }
 
   function syncSettingsInputs() {
@@ -978,6 +992,9 @@
     el.setShowCountdown.checked = s.showCountdown;
     el.setShowMeta.checked = s.showMeta;
     el.setShowSchedule.checked = s.showSchedule;
+    el.setHourglass.checked = s.hourglass;
+    el.setSand.value = s.sand;
+    applySand();
     applyDisplay();
     el.setLang.value = s.lang;
     el.setTheme.value = s.theme;
@@ -1326,6 +1343,12 @@
   bindSetting(el.setShowCountdown, 'showCountdown', applyDisplay);
   bindSetting(el.setShowMeta, 'showMeta', applyDisplay);
   bindSetting(el.setShowSchedule, 'showSchedule', applyDisplay);
+  bindSetting(el.setHourglass, 'hourglass', applyDisplay);
+  el.setSand.addEventListener('change', function () {
+    state.data.settings.sand = el.setSand.value;
+    applySand();
+    saveData();
+  });
   bindSetting(el.setAwake, 'awake', function () {
     if (!state.data.settings.awake) releaseWake();
     else if (session && session.running) requestWake();

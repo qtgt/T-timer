@@ -39,7 +39,9 @@ data class AppColors(
     val ink: Color,
     val danger: Color,
     val tileTop: Color,
-    val tileBottom: Color
+    val tileBottom: Color,
+    val sandInk: Color,
+    val sandFill: Color
 )
 
 val LightAppColors = AppColors(
@@ -54,7 +56,9 @@ val LightAppColors = AppColors(
     ink = Color(0xFF1E293B),
     danger = Color(0xFFDC2626),
     tileTop = Color(0xFFFFFFFF),
-    tileBottom = Color(0xFFE2E8F3)
+    tileBottom = Color(0xFFE2E8F3),
+    sandInk = Color(0xFFA16207),
+    sandFill = Color(0xFFE3A72F)
 )
 
 val DarkAppColors = AppColors(
@@ -69,8 +73,23 @@ val DarkAppColors = AppColors(
     ink = Color(0xFFFFFFFF),
     danger = Color(0xFFF87171),
     tileTop = Color(0xFF1A2233),
-    tileBottom = Color(0xFF090D16)
+    tileBottom = Color(0xFF090D16),
+    sandInk = Color(0xFFF5C04A),
+    sandFill = Color(0xFFF5C04A)
 )
+
+/** Sand palette: ink is used for the digits and the logo T, fill for the hourglass inside the dial. */
+fun withSand(base: AppColors, sand: String, dark: Boolean): AppColors {
+    val ink: Color
+    val fill: Color
+    when (sand) {
+        "slate" -> if (dark) { ink = Color(0xFFA9B8D6); fill = ink } else { ink = Color(0xFF475569); fill = Color(0xFF7C8DB0) }
+        "mint" -> if (dark) { ink = Color(0xFF5EEAD4); fill = Color(0xFF34D399) } else { ink = Color(0xFF047857); fill = Color(0xFF34D399) }
+        "rose" -> if (dark) { ink = Color(0xFFFDA4AF); fill = Color(0xFFFB7185) } else { ink = Color(0xFFBE123C); fill = Color(0xFFFB7185) }
+        else -> if (dark) { ink = Color(0xFFF5C04A); fill = ink } else { ink = Color(0xFFA16207); fill = Color(0xFFE3A72F) }
+    }
+    return base.copy(sandInk = ink, sandFill = fill)
+}
 
 val LocalAppColors = staticCompositionLocalOf { LightAppColors }
 
@@ -87,8 +106,8 @@ fun resolveDark(theme: String, systemDark: Boolean): Boolean = when (theme) {
 fun systemDark(): Boolean = isSystemInDarkTheme()
 
 @Composable
-fun TTimerTheme(dark: Boolean, content: @Composable () -> Unit) {
-    val ac = if (dark) DarkAppColors else LightAppColors
+fun TTimerTheme(dark: Boolean, sand: String = "sand", content: @Composable () -> Unit) {
+    val ac = withSand(if (dark) DarkAppColors else LightAppColors, sand, dark)
     val scheme = if (dark) {
         darkColorScheme(
             primary = Palette.Work, onPrimary = Color.White, onSecondary = Color.White,

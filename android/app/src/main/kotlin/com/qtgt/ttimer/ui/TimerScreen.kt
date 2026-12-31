@@ -62,7 +62,7 @@ private enum class Overlay { NONE, PLANS, PLAN_EDITOR, SETTINGS, DATA }
 @Composable
 fun TimerApp(controller: TimerController) {
     val dark = resolveDark(controller.data.settings.theme, systemDark())
-    TTimerTheme(dark) {
+    TTimerTheme(dark, controller.data.settings.sand) {
         val c = colors
         Box(
             Modifier.fillMaxSize().background(
@@ -88,7 +88,6 @@ fun TimerScreen(controller: TimerController, dark: Boolean) {
     val segments: List<Segment> = if (liveSnap != null) controller.segments else temp.segments
     val finished = display.finished
     val hasSession = controller.hasActiveSession
-    val phaseColor = if (finished) Palette.Done else Palette.phase(display.segment?.kind ?: Engine.KIND_PREPARE)
     val ringReserve = (if (settings.showMeta) 244.dp else 174.dp)
     val ringMax = if (settings.showSchedule) 330.dp else 360.dp
 
@@ -153,7 +152,7 @@ fun TimerScreen(controller: TimerController, dark: Boolean) {
             val screenH = maxHeight
             val short = screenH < 430.dp
             Column(Modifier.fillMaxSize()) {
-                TopBar(controller, dark, phaseColor, onPlans = { overlay = Overlay.PLANS }, onSettings = { overlay = Overlay.SETTINGS })
+                TopBar(controller, dark, onPlans = { overlay = Overlay.PLANS }, onSettings = { overlay = Overlay.SETTINGS })
                 if (!short) {
                     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
                         val ring = (maxHeight - ringReserve).coerceIn(120.dp, ringMax)
@@ -322,7 +321,7 @@ fun TimerScreen(controller: TimerController, dark: Boolean) {
 }
 
 @Composable
-private fun TopBar(controller: TimerController, dark: Boolean, phaseColor: Color, onPlans: () -> Unit, onSettings: () -> Unit) {
+private fun TopBar(controller: TimerController, dark: Boolean, onPlans: () -> Unit, onSettings: () -> Unit) {
     val c = colors
     val lang = controller.lang
     val plan = controller.activePlan
@@ -330,7 +329,7 @@ private fun TopBar(controller: TimerController, dark: Boolean, phaseColor: Color
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        BrandMark(size = 38.dp, dark = dark, ink = phaseColor)
+        BrandMark(size = 38.dp, dark = dark, ink = c.sandInk)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text("T-timer", color = c.text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -373,6 +372,7 @@ private fun TimerBody(
     val phaseKind = snap.segment?.kind ?: Engine.KIND_PREPARE
     val phaseColor = if (finished) Palette.Done else Palette.phase(phaseKind)
     val cardShape = RoundedCornerShape(26.dp)
+    val hourglass = controller.data.settings.hourglass
 
     val badgeRow: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -427,7 +427,7 @@ private fun TimerBody(
         ) {
             badgeRow()
             Spacer(Modifier.height(10.dp))
-            TimerRing(segments, snap, view, lang, ring, showCountdown)
+            TimerRing(segments, snap, view, lang, ring, showCountdown, hourglass)
             Spacer(Modifier.height(8.dp))
             if (showMeta) {
                 metaRow(Modifier.fillMaxWidth())
@@ -445,7 +445,7 @@ private fun TimerBody(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            TimerRing(segments, snap, view, lang, ring, showCountdown)
+            TimerRing(segments, snap, view, lang, ring, showCountdown, hourglass)
             Spacer(Modifier.width(14.dp))
             Column(
                 Modifier.weight(1f),

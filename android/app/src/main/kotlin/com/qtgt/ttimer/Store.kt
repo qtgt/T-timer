@@ -13,6 +13,8 @@ data class Settings(
     val showCountdown: Boolean = true,
     val showMeta: Boolean = true,
     val showSchedule: Boolean = true,
+    val hourglass: Boolean = true,
+    val sand: String = "sand",
     val lang: String = "en",
     val theme: String = "auto",
     val view: String = "phase"
@@ -93,6 +95,8 @@ object Store {
             showCountdown = bool(raw["showCountdown"], d.showCountdown),
             showMeta = bool(raw["showMeta"], d.showMeta),
             showSchedule = bool(raw["showSchedule"], d.showSchedule),
+            hourglass = bool(raw["hourglass"], d.hourglass),
+            sand = when (raw["sand"]) { "slate", "mint", "rose" -> raw["sand"] as String; else -> "sand" },
             lang = if (raw["lang"] == "zh") "zh" else "en",
             theme = when (raw["theme"]) { "light", "dark" -> raw["theme"] as String; else -> "auto" },
             view = if (raw["view"] == "cycle") "cycle" else "phase"
@@ -165,7 +169,8 @@ object Store {
     fun settingsToMap(s: Settings): Map<String, Any?> = linkedMapOf(
         "sound" to s.sound, "voice" to s.voice, "vibrate" to s.vibrate, "tick" to s.tick,
         "awake" to s.awake, "showCountdown" to s.showCountdown, "showMeta" to s.showMeta,
-        "showSchedule" to s.showSchedule, "lang" to s.lang, "theme" to s.theme, "view" to s.view
+        "showSchedule" to s.showSchedule, "hourglass" to s.hourglass, "sand" to s.sand,
+        "lang" to s.lang, "theme" to s.theme, "view" to s.view
     )
 
     private fun dataMap(data: AppData): Map<String, Any?> = linkedMapOf(

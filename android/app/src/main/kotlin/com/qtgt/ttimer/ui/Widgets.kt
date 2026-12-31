@@ -31,11 +31,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -296,7 +299,8 @@ fun TimerRing(
     view: String,
     lang: String,
     size: Dp,
-    showCountdown: Boolean = true
+    showCountdown: Boolean = true,
+    hourglass: Boolean = true
 ) {
     val c = colors
     val finished = snap.finished
@@ -316,6 +320,31 @@ fun TimerRing(
             val oval = Size(r * 2f, r * 2f)
             val topLeft = Offset(cx - r, cy - r)
             drawCircle(color = c.track, radius = r, center = Offset(cx, cy), style = Stroke(width = w))
+            // hourglass: the dial face inside the ring drains downward as the segment runs out
+            if (hourglass && !finished) {
+                val innerR = r - w / 2f - s * 0.012f
+                val frac = (1f - snap.progress).coerceIn(0f, 1f)
+                if (innerR > 0f && frac > 0.001f) {
+                    val bottom = cy + innerR
+                    val top = bottom - 2f * innerR * frac
+                    val clip = Path().apply { addOval(Rect(cx - innerR, cy - innerR, cx + innerR, cy + innerR)) }
+                    clipPath(clip) {
+                        drawRect(
+                            brush = Brush.verticalGradient(
+                                colors = listOf(
+                                    c.sandFill.copy(alpha = 0.04f),
+                                    c.sandFill.copy(alpha = 0.24f),
+                                    c.sandFill.copy(alpha = 0.42f)
+                                ),
+                                startY = top,
+                                endY = bottom
+                            ),
+                            topLeft = Offset(cx - innerR, top),
+                            size = Size(2f * innerR, bottom - top)
+                        )
+                    }
+                }
+            }
             if (showCycle) {
                 val cycle = Engine.cycleFor(segments, snap)
                 if (cycle.totalMs > 0L) {
@@ -365,10 +394,10 @@ fun TimerRing(
                 Spacer(Modifier.height(6.dp))
             }
             if (showCountdown) {
-                // the digits share the live phase colour with the T in the brand mark
+                // the digits share the sand colour with the hourglass and the T in the brand mark
                 Text(
                     text = Engine.formatTime(timeMs),
-                    color = phaseColor,
+                    color = c.sandInk,
                     fontSize = timeSize.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = (-1).sp,

@@ -43,6 +43,14 @@ fun SettingsSheet(controller: TimerController, onClose: () -> Unit, onOpenData: 
         ToggleRow(I18n.t(lang, "settings.showCountdown"), s.showCountdown) { v -> controller.updateSettings { it.copy(showCountdown = v) } }
         ToggleRow(I18n.t(lang, "settings.showMeta"), s.showMeta) { v -> controller.updateSettings { it.copy(showMeta = v) } }
         ToggleRow(I18n.t(lang, "settings.showSchedule"), s.showSchedule) { v -> controller.updateSettings { it.copy(showSchedule = v) } }
+        ToggleRow(I18n.t(lang, "settings.hourglass"), s.hourglass) { v -> controller.updateSettings { it.copy(hourglass = v) } }
+        Spacer(Modifier.height(12.dp))
+        SectionLabel(I18n.t(lang, "settings.sand"))
+        Spacer(Modifier.height(8.dp))
+        PillSwitch(
+            listOf("sand", "slate", "mint", "rose").map { it to I18n.t(lang, "sand.$it") },
+            s.sand
+        ) { v -> controller.updateSettings { it.copy(sand = v) } }
         Spacer(Modifier.height(12.dp))
         HorizontalDivider(color = c.line)
         Spacer(Modifier.height(14.dp))

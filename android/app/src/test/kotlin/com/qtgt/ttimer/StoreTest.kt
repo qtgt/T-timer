@@ -31,6 +31,8 @@ class StoreTest {
         assertEquals("phase", d.settings.view)
         assertTrue(d.settings.sound && d.settings.vibrate && d.settings.awake && d.settings.tick)
         assertEquals(false, d.settings.voice)
+        assertTrue(d.settings.showCountdown && d.settings.showMeta && d.settings.showSchedule && d.settings.hourglass)
+        assertEquals("sand", d.settings.sand)
         assertTrue(d.history.isEmpty())
         assertEquals(240_000L, Engine.totalMs(d.plans[0]))
         assertEquals(4 * 1500_000L + 3 * 300_000L, Engine.totalMs(d.plans[4]))
@@ -50,6 +52,8 @@ class StoreTest {
         assertTrue(text.contains("\"exportedAt\": \"2026-12-31T12:00:00.000Z\""))
         val parsed = Store.parseBackup(text)
         assertEquals("2026-12-31T12:00:00.000Z", parsed.exportedAt)
+        assertTrue(text.contains("\"hourglass\": true"))
+        assertTrue(text.contains("\"sand\": \"sand\""))
         assertEquals(data.plans, parsed.plans)
         assertEquals(data.history, parsed.history)
         assertEquals(data.settings, parsed.settings)
@@ -214,8 +218,10 @@ class StoreTest {
     fun settingsAreSanitized() {
         val s = Store.sanitizeSettings(mapOf(
             "sound" to "yes", "voice" to true, "vibrate" to false, "tick" to 1,
-            "awake" to false, "lang" to "fr", "theme" to "dark", "view" to "weird"
+            "awake" to false, "hourglass" to false, "sand" to "neon", "lang" to "fr", "theme" to "dark", "view" to "weird"
         ))
+        assertEquals(false, s.hourglass)
+        assertEquals("sand", s.sand)
         assertEquals(true, s.sound)
         assertEquals(true, s.voice)
         assertEquals(false, s.vibrate)
@@ -227,6 +233,9 @@ class StoreTest {
 
         val d = Store.sanitizeSettings(null)
         assertEquals(Settings(), d)
+        assertEquals("mint", Store.sanitizeSettings(mapOf("sand" to "mint")).sand)
+        assertEquals("rose", Store.sanitizeSettings(mapOf("sand" to "rose")).sand)
+        assertEquals("slate", Store.sanitizeSettings(mapOf("sand" to "slate")).sand)
     }
 
     @Test

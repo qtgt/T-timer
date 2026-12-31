@@ -7,7 +7,7 @@ A modern interval timer for HIIT, Tabata and circuit training — as an offline 
 - Web app (GitHub Pages): https://qtgt.github.io/T-timer/
 - Android APK: see the [Releases](../../releases) page
 
-The ring is split into three coloured phases — get ready, work, rest — and a bold **T** separates them. The T stays inside the ring's outer circle, and the countdown in the middle shares its colour with the T.
+The ring is split into three coloured phases — get ready, work, rest — and a bold **T** separates them. The T stays inside the ring's outer circle. Inside the dial, an hourglass fill drains downward as each segment runs out; the countdown digits, the hourglass and the T of the app logo share one dedicated sand colour, separate from the phase colours of the ring.
 
 ## Features
 
@@ -17,7 +17,7 @@ The ring is split into three coloured phases — get ready, work, rest — and a
 - Two views of the dial:
   - **Phase** — one arc for the current segment.
   - **Round** — the whole rep at once: every work/rest block is its own coloured arc with a marker travelling around the circle, plus the durations of the rep in the middle.
-- The countdown digits are drawn in the live phase colour, and the T in the app logo is rendered in the same colour.
+- Hourglass: the dial face inside the ring is a soft fill that drains downward with the remaining time of the current segment. It uses its own sand colour — Sand, Slate, Mint or Rose — and the countdown digits and the T in the app logo are drawn in that same colour. The ring keeps the three phase colours.
 - **Schedule** below the dial: one row per rep, with that rep's activities inside as proportional coloured blocks. The current rep is pinned to the top of the list automatically; tap any block to jump straight to it. An overall progress bar and percentage sit above the rows.
 - Controls: start / pause / resume, skip, reset, restart. On the web: `Space` start or pause, `S` skip, `R` reset, `V` switch view.
 - Cues: sound (phase tones and a tick in the last 3 seconds), vibration, spoken prompts (system text-to-speech), and keep-screen-on while running.
@@ -25,13 +25,14 @@ The ring is split into three coloured phases — get ready, work, rest — and a
 
 **Plans & settings**
 - Plans live in their own sheet, behind the timer: create, edit, delete, switch. Switching while a session is active asks first.
-- Display options in Settings let you show or hide the countdown digits, the "Next / Total left" row and the schedule below the dial.
+- Display options in Settings let you show or hide the countdown digits, the "Next / Total left" row, the schedule below the dial and the hourglass fill, and let you pick the hourglass colour.
 - English and Simplified Chinese, English by default. Light, dark or system theme.
 
-**Backup**
+**Backup & restore**
 - Export a plain JSON backup and import it on the web app or the Android app — the formats are identical and interchangeable.
 - Import previews what the file contains, then either **merges** (adds plans, renaming id clashes, appends unseen sessions) or **replaces** the current data.
 - Erase all data restores the starter plans and keeps your preferences.
+- The screen that holds export, import and erase is called **Backup & restore** on both platforms.
 
 ## Backup format
 
@@ -44,6 +45,7 @@ The ring is split into three coloured phases — get ready, work, rest — and a
     "settings": {
       "sound": true, "voice": false, "vibrate": true, "tick": true, "awake": true,
       "showCountdown": true, "showMeta": true, "showSchedule": true,
+      "hourglass": true, "sand": "sand",
       "lang": "en", "theme": "auto", "view": "phase"
     },
     "plans": [
@@ -104,7 +106,22 @@ LICENSE
 
 ## Icon
 
-A dark or light rounded tile holding a circular timer ring cut into three phase arcs — purple for get ready, orange for work, blue for rest — by a white (dark tile) or navy (light tile) T. The three ends of the T stop at the ring's outer edge instead of sticking out. The light variant is used when the page or app is in a light theme.
+A dark or light rounded tile holding a circular timer ring cut into three phase arcs — purple for get ready, orange for work, blue for rest — by a white (dark tile) or navy (light tile) T. The three ends of the T stop at the ring's outer edge instead of sticking out. The light variant is used when the page or app is in a light theme. Inside the running app, the T of the logo is tinted with the same sand colour as the hourglass and the countdown.
+
+### Words we use
+
+To keep the interface consistent, both the web app and the Android app use the same terms:
+
+| Concept | English | 简体中文 |
+| --- | --- | --- |
+| The whole circular timer face (ring + interior) | dial | 表盘 |
+| The coloured circular band | ring | 圆环 |
+| The fill inside the dial that drains downward | hourglass | 沙漏 |
+| The list of reps and their activities below the dial | schedule | 安排 |
+| Saved workout template | plan | 方案 |
+| Finished workout record | history | 记录 |
+| Export / import / erase screen | Backup & restore | 备份与还原 |
+| The two dial views | Phase / Round | 单段 / 整轮 |
 
 ## License
 
@@ -119,7 +136,7 @@ MIT — see [LICENSE](LICENSE).
 - 网页版（GitHub Pages）：https://qtgt.github.io/T-timer/
 - Android APK：见 [Releases](../../releases) 页面
 
-圆环被粗体的 **T** 分成准备、训练、休息三段颜色；T 的三端收在圆环外沿以内，中间的倒计时与 T 使用同一种颜色。
+圆环被粗体的 **T** 分成准备、训练、休息三段颜色，T 的三端收在圆环外沿以内。表盘内部有一层随当前阶段剩余时间向下退去的沙漏填充；倒计时数字、沙漏和图标里的 T 共用一种单独的沙色，与圆环的阶段颜色区分开。
 
 ### 功能
 
@@ -129,7 +146,7 @@ MIT — see [LICENSE](LICENSE).
 - 表盘两种视图：
   - **单段**：只显示当前阶段的进度弧。
   - **整轮**：一整个 rep 一起显示，每个训练/休息块各占一段彩色圆弧，圆点沿圆环移动，中间显示本轮各阶段时长。
-- 倒计时数字使用当前阶段的颜色，应用左上角图标的 T 也同步为同一种颜色。
+- 沙漏：圆环内部的表盘是一层柔和的填充，随当前阶段剩余时间向下退去。它使用单独的沙色（沙金、雾灰、薄荷、玫瑰四选一），倒计时数字与应用左上角图标的 T 都使用同一种沙色；圆环仍保持三个阶段颜色。
 - 表盘下方是**安排**：每个 rep 一行，行内按比例展示该 rep 的活动色块；当前 rep 会自动滚动置顶；点击任意色块可直接跳转；上方有总进度条与百分比。
 - 控制：开始/暂停/继续、跳过、重置、再来一次。网页版快捷键：`空格` 开始或暂停、`S` 跳过、`R` 重置、`V` 切换视图。
 - 提示：提示音（阶段音与最后 3 秒滴答）、震动、语音口令（系统 TTS）、运行时保持屏幕常亮。
@@ -137,15 +154,18 @@ MIT — see [LICENSE](LICENSE).
 
 **方案与设置**
 - 方案放在独立的后台弹层：新建、编辑、删除、切换；计时进行中切换会先确认。
-- 设置里可调整界面显示：圆环中间的倒计时、下一段/总剩余、表盘下方的进度安排，均可单独显示或隐藏。
+- 设置里可调整界面显示：表盘中间的倒计时、下一段/总剩余、表盘下方的安排、沙漏填充，均可单独显示或隐藏，并可选择沙漏颜色。
 - 支持 English 与简体中文，默认英文；主题可选浅色、深色或跟随系统。
 
-**备份**
+**备份与还原**
 - 导出普通 JSON 备份，网页版与 Android 版格式完全一致，可互相导入。
 - 导入时先预览内容，再选择**合并**（追加方案、id 冲突自动改名、补充未见过的记录）或**替换**现有数据。
 - 清空全部数据会恢复初始方案并保留偏好设置。
+- 网页版与 Android 版中承载导出、导入、清空的页面统一叫“备份与还原”。
 
 备份文件结构见上方 JSON 示例（时间单位为秒；未知字段忽略，缺失字段取默认值，`app` 不是 `T-timer` 的文件会被拒绝）。
+
+用词约定：整个圆形计时面叫**表盘**，彩色圆环带叫**圆环**，表盘内向下退去的填充叫**沙漏**，表盘下方按 rep 分行的区域叫**安排**，训练模板叫**方案**，完成后的记录叫**记录**，导出/导入/清空所在的页面叫**备份与还原**，两种表盘视图叫**单段**与**整轮**。
 
 ### 网页版
 
@@ -175,7 +195,7 @@ cd android
 
 ### 图标
 
-深色或浅色圆角底板，圆形计时环被 T 切成三段——紫色准备、橙色训练、蓝色休息——T 在深色底板上为白色、浅色底板上为深蓝。T 的三端都停在圆环外沿，不出头；页面或应用处于浅色主题时使用浅色版本。
+深色或浅色圆角底板，圆形计时环被 T 切成三段——紫色准备、橙色训练、蓝色休息——T 在深色底板上为白色、浅色底板上为深蓝。T 的三端都停在圆环外沿，不出头；页面或应用处于浅色主题时使用浅色版本。应用运行时的左上角图标里，T 会换成与沙漏、倒计时相同的沙色。
 
 ### 许可
 
