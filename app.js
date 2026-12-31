@@ -25,9 +25,9 @@
       'history.title': 'History', 'history.clear': 'Clear', 'history.empty': 'No sessions yet. Finished workouts show up here.',
       'hotkeys': 'Space: start / pause · S: skip · R: reset · V: switch view',
       'view.phase': 'Phase', 'view.cycle': 'Round',
-      'settings.title': 'Settings', 'settings.basic': 'Basic', 'settings.sound': 'Sound', 'settings.vibrate': 'Vibration', 'settings.tick': 'Countdown cue', 'settings.awake': 'Keep screen on while running',
+      'settings.title': 'Settings', 'settings.basic': 'Basic', 'settings.sound': 'Sound', 'settings.vibrate': 'Vibration', 'settings.buttonTones': 'Button tones', 'settings.activityCues': 'Activity cue', 'settings.tick': 'Countdown cue', 'settings.awake': 'Keep screen on while running',
       'settings.cues': 'Cues', 'settings.cueMode': 'Cue style', 'settings.customise': 'Customise',
-      'settings.pref': 'Exercise preference', 'settings.prefShort': 'Short duration (s)', 'settings.prefLong': 'Long duration (s)',
+      'settings.pref': 'Exercise preference', 'settings.prefShort': 'Short duration (s)', 'settings.prefLong': 'Long duration (s)', 'settings.adjustStopped': 'Adjust when paused or stopped',
       'adjust.group': 'Adjust current activity', 'adjust.add': 'Add {s} s to the current activity', 'adjust.sub': 'Subtract {s} s from the current activity',
       'settings.displayMode': 'Display mode', 'mode.auto': 'Auto', 'mode.landscape': 'Landscape (narrow)', 'mode.portrait': 'Portrait (wide)',
       'cue.tone': 'All tones', 'cue.voice': 'All voice (with 3-2-1)', 'cue.voiceCues': 'Phases by voice, countdown by tone', 'cue.toneCues': 'Phases by tone, countdown by voice',
@@ -69,9 +69,9 @@
       'history.title': '记录', 'history.clear': '清空', 'history.empty': '还没有记录，完整做完一次训练会出现在这里。',
       'hotkeys': '空格：开始 / 暂停 · S：跳过 · R：重置 · V：切换视图',
       'view.phase': '单段', 'view.cycle': '整轮',
-      'settings.title': '设置', 'settings.basic': '基本', 'settings.sound': '声音', 'settings.vibrate': '震动', 'settings.tick': '倒计时提示', 'settings.awake': '运行时保持屏幕常亮',
+      'settings.title': '设置', 'settings.basic': '基本', 'settings.sound': '声音', 'settings.vibrate': '震动', 'settings.buttonTones': '按钮提示音', 'settings.activityCues': '活动提示音', 'settings.tick': '倒计时提示', 'settings.awake': '运行时保持屏幕常亮',
       'settings.cues': '提示', 'settings.cueMode': '提示方式', 'settings.customise': '自定义',
-      'settings.pref': '运动偏好', 'settings.prefShort': '短时长（秒）', 'settings.prefLong': '长时长（秒）',
+      'settings.pref': '运动偏好', 'settings.prefShort': '短时长（秒）', 'settings.prefLong': '长时长（秒）', 'settings.adjustStopped': '暂停或停止时也可调整',
       'adjust.group': '调整当前活动时间', 'adjust.add': '当前活动增加 {s} 秒', 'adjust.sub': '当前活动减少 {s} 秒',
       'settings.displayMode': '显示模式', 'mode.auto': '自动', 'mode.landscape': '横屏（窄屏）', 'mode.portrait': '竖屏（宽屏）',
       'cue.tone': '全提示音', 'cue.voice': '全语音（含 3、2、1）', 'cue.voiceCues': '活动语音 + 倒计时提示音', 'cue.toneCues': '活动提示音 + 倒计时语音',
@@ -117,7 +117,7 @@
 
   /* ---------------- data ---------------- */
 
-  var DEFAULT_SETTINGS = { sound: true, cueMode: 'tone', vibrate: true, tickSeconds: 3, awake: true, showCountdown: true, showMeta: true, showSchedule: true, hourglass: true, sand: 'sand', colors: { prepare: '#8b5cf6', work: '#f97316', rest: '#0ea5e9', setRest: '#10b981' }, dialFont: 100, displayMode: 'auto', stepShort: 10, stepLong: 30, lang: 'en', theme: 'auto', view: 'phase' };
+  var DEFAULT_SETTINGS = { sound: true, cueMode: 'tone', vibrate: true, buttonTones: true, activityCues: true, tickSeconds: 3, awake: true, showCountdown: true, showMeta: true, showSchedule: true, hourglass: true, sand: 'sand', colors: { prepare: '#8b5cf6', work: '#f97316', rest: '#0ea5e9', setRest: '#10b981' }, dialFont: 100, displayMode: 'auto', stepShort: 10, stepLong: 30, adjustStopped: true, lang: 'en', theme: 'auto', view: 'phase' };
 
   var CUE_MODES = ['tone', 'voice', 'voiceCues', 'toneCues'];
   var DISPLAY_MODES = ['auto', 'landscape', 'portrait'];
@@ -179,6 +179,8 @@
       out.cueMode = 'tone';
     }
     out.vibrate = typeof input.vibrate === 'boolean' ? input.vibrate : DEFAULT_SETTINGS.vibrate;
+    out.buttonTones = typeof input.buttonTones === 'boolean' ? input.buttonTones : DEFAULT_SETTINGS.buttonTones;
+    out.activityCues = typeof input.activityCues === 'boolean' ? input.activityCues : DEFAULT_SETTINGS.activityCues;
     var ts = input.tickSeconds;
     if (typeof ts !== 'number' || !isFinite(ts)) ts = (typeof input.tick === 'boolean') ? (input.tick ? 3 : 0) : DEFAULT_SETTINGS.tickSeconds;
     out.tickSeconds = Math.max(0, Math.min(60, Math.round(ts)));
@@ -197,6 +199,7 @@
     else out.displayMode = DEFAULT_SETTINGS.displayMode;
     out.stepShort = clampStep(input.stepShort, DEFAULT_SETTINGS.stepShort);
     out.stepLong = clampStep(input.stepLong, DEFAULT_SETTINGS.stepLong);
+    out.adjustStopped = typeof input.adjustStopped === 'boolean' ? input.adjustStopped : DEFAULT_SETTINGS.adjustStopped;
     out.lang = input.lang === 'zh' ? 'zh' : 'en';
     out.theme = (input.theme === 'light' || input.theme === 'dark') ? input.theme : 'auto';
     out.view = input.view === 'cycle' ? 'cycle' : 'phase';
@@ -281,7 +284,7 @@
     btnReset: $('btnReset'), btnToggle: $('btnToggle'), btnSkip: $('btnSkip'),
     adjustRow: $('adjustRow'), btnAdjPlusShort: $('btnAdjPlusShort'), btnAdjPlusLong: $('btnAdjPlusLong'),
     btnAdjMinusLong: $('btnAdjMinusLong'), btnAdjMinusShort: $('btnAdjMinusShort'),
-    setPrefShort: $('setPrefShort'), setPrefLong: $('setPrefLong'),
+    setPrefShort: $('setPrefShort'), setPrefLong: $('setPrefLong'), setAdjustStopped: $('setAdjustStopped'),
     btnNewPlan: $('btnNewPlan'), planList: $('planList'),
     btnClearHistory: $('btnClearHistory'), historyList: $('historyList'),
     scheduleStrip: $('scheduleStrip'), overallFill: $('overallFill'), schedulePercent: $('schedulePercent'),
@@ -290,7 +293,7 @@
     pfRounds: $('pfRounds'), pfSets: $('pfSets'), pfSetRest: $('pfSetRest'), pfTotal: $('pfTotal'),
     btnDeletePlan: $('btnDeletePlan'),
     dlgSettings: $('dlgSettings'),
-    setSound: $('setSound'), setCueMode: $('setCueMode'), setVibrate: $('setVibrate'), setTick: $('setTick'), setAwake: $('setAwake'),
+    setSound: $('setSound'), setCueMode: $('setCueMode'), setVibrate: $('setVibrate'), setButtonTones: $('setButtonTones'), setActivityCues: $('setActivityCues'), setTick: $('setTick'), setAwake: $('setAwake'),
     audioOptions: $('audioOptions'), setDisplayMode: $('setDisplayMode'),
     setShowCountdown: $('setShowCountdown'), setShowMeta: $('setShowMeta'), setShowSchedule: $('setShowSchedule'), metaRow: $('metaRow'), scheduleSection: $('scheduleSection'),
     setHourglass: $('setHourglass'), setSand: $('setSand'), hourglass: $('hourglass'), hourglassFill: $('hourglassFill'),
@@ -354,6 +357,16 @@
     else if (kind === 'done') { tone(660, 0.14, 0, 'sine', 0.2); tone(880, 0.14, 0.18, 'sine', 0.2); tone(1100, 0.32, 0.36, 'sine', 0.22); }
   }
 
+  /* Short blips for the timer buttons; the master sound switch still applies. */
+  function uiTone(kind) {
+    if (!state.data.settings.sound || !state.data.settings.buttonTones) return;
+    if (kind === 'plus') { tone(700, 0.07, 0, 'sine', 0.12); tone(940, 0.09, 0.06, 'sine', 0.12); }
+    else if (kind === 'minus') { tone(620, 0.07, 0, 'sine', 0.12); tone(460, 0.09, 0.06, 'sine', 0.12); }
+    else if (kind === 'pause') { tone(600, 0.08, 0, 'sine', 0.1); }
+    else if (kind === 'resume') { tone(760, 0.08, 0, 'sine', 0.1); }
+    else if (kind === 'reset') { tone(420, 0.1, 0, 'sine', 0.1); }
+  }
+
   function tickTone() {
     if (!state.data.settings.sound || !(state.data.settings.tickSeconds > 0)) return;
     var ctx = ensureAudio();
@@ -394,8 +407,10 @@
   }
 
   function feedback(kind) {
-    if (phaseTone()) cue(kind);
-    if (phaseVoice()) speak(t('speak.' + kind));
+    if (state.data.settings.activityCues) {
+      if (phaseTone()) cue(kind);
+      if (phaseVoice()) speak(t('speak.' + kind));
+    }
     if (kind === 'work') vibrate([120, 60, 120]);
     else if (kind === 'done') vibrate([160, 80, 160, 80, 260]);
     else if (kind === 'setRest') vibrate([90, 60, 90]);
@@ -538,12 +553,15 @@
       E.pause(session, now);
       stopLoop();
       releaseWake();
+      uiTone('pause');
       renderSnapshot(E.snapshot(session, now));
     } else {
       E.resume(session, now);
       ensureAudio();
       requestWake();
       startLoop();
+      // a session prepared by the adjust buttons has not played its first phase cue yet
+      if (session.index !== -1) uiTone('resume');
       renderSnapshot(E.snapshot(session, now));
     }
     updateToggleButton();
@@ -562,20 +580,45 @@
   }
 
   // Adds or removes time on the current activity; cutting more than what is left skips it.
+  // When nothing is running (not started yet, or just finished) and the setting allows it,
+  // a paused session is prepared and the first activity of the upcoming run is adjusted instead.
   function adjustTime(deltaSec) {
-    if (!session || session.finished) return;
-    var res = E.adjust(session, Date.now(), deltaSec * 1000);
-    if (!res.adjusted && !res.skipped) return;
+    var now = Date.now();
+    var prepared = false;
+    if (!session || session.finished) {
+      if (!state.data.settings.adjustStopped) return;
+      var fresh = E.createSession(currentPlan(), now);
+      if (fresh.finished) return;
+      fresh.running = false;
+      fresh.elapsed = 0;
+      fresh.runStart = now;
+      session = fresh;
+      prepared = true;
+    }
+    var res = E.adjust(session, now, deltaSec * 1000);
+    if (!res.adjusted && !res.skipped) {
+      updateToggleButton();
+      return;
+    }
     lastTickSecond = null;
+    if (res.adjusted) uiTone(deltaSec > 0 ? 'plus' : 'minus');
     if (res.finished) {
+      if (prepared) {
+        resetTimer();
+        return;
+      }
       renderSnapshot(E.snapshot(session, Date.now()));
       finishSession();
+    } else if (prepared) {
+      renderSnapshot(E.snapshot(session, now));
+      updateToggleButton();
     } else {
       step();
     }
   }
 
   function resetTimer() {
+    if (session) uiTone('reset');
     stopLoop();
     releaseWake();
     session = null;
@@ -954,10 +997,11 @@
     el.btnSkip.disabled = !session || session.finished;
     el.btnReset.disabled = !session;
     var active = !!session && !session.finished;
-    el.btnAdjPlusShort.disabled = !active;
-    el.btnAdjPlusLong.disabled = !active;
-    el.btnAdjMinusLong.disabled = !active;
-    el.btnAdjMinusShort.disabled = !active;
+    var canAdjust = active || !!state.data.settings.adjustStopped;
+    el.btnAdjPlusShort.disabled = !canAdjust;
+    el.btnAdjPlusLong.disabled = !canAdjust;
+    el.btnAdjMinusLong.disabled = !canAdjust;
+    el.btnAdjMinusShort.disabled = !canAdjust;
   }
 
   function planSummary(plan) {
@@ -1134,13 +1178,16 @@
   }
 
   /* Landscape layout (timer left, schedule right) is used when the window is at least 900px wide,
-     at least as wide as it is tall and at least 520px tall; displayMode can force either layout. */
+     at least as wide as it is tall and at least 520px tall, or on a phone held sideways (short and
+     wide); displayMode can force either layout. */
   var WIDE_MQ = window.matchMedia ? window.matchMedia('(min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 520px)') : null;
+  var SHORT_LAND_MQ = window.matchMedia ? window.matchMedia('(max-height: 560px) and (orientation: landscape) and (max-width: 899px)') : null;
 
   function applyLayout() {
     var mode = state.data.settings.displayMode;
     var wide = WIDE_MQ ? WIDE_MQ.matches : (window.innerWidth >= 900 && window.innerWidth >= window.innerHeight && window.innerHeight >= 520);
-    var side = mode === 'landscape' || (mode !== 'portrait' && wide);
+    var shortLand = SHORT_LAND_MQ ? SHORT_LAND_MQ.matches : (window.innerWidth > window.innerHeight && window.innerHeight < 560 && window.innerWidth < 900);
+    var side = mode === 'landscape' || (mode !== 'portrait' && (wide || shortLand));
     document.documentElement.setAttribute('data-layout', side ? 'side' : 'below');
   }
 
@@ -1179,7 +1226,7 @@
     el.setCueMode.disabled = !s.sound;
     el.setTick.disabled = !s.sound;
     el.setTickCustom.disabled = !s.sound;
-    var groups = document.querySelectorAll('.audio-options');
+    var groups = document.querySelectorAll('.audio-options, .audio-only');
     for (var i = 0; i < groups.length; i++) groups[i].classList.toggle('off', !s.sound);
   }
 
@@ -1187,6 +1234,9 @@
     var s = state.data.settings;
     el.setSound.checked = s.sound;
     el.setVibrate.checked = s.vibrate;
+    el.setButtonTones.checked = s.buttonTones;
+    el.setActivityCues.checked = s.activityCues;
+    el.setAdjustStopped.checked = s.adjustStopped;
     el.setAwake.checked = s.awake;
     el.setShowCountdown.checked = s.showCountdown;
     el.setShowMeta.checked = s.showMeta;
@@ -1546,6 +1596,9 @@
 
   bindSetting(el.setSound, 'sound', syncAudioUi);
   bindSetting(el.setVibrate, 'vibrate');
+  bindSetting(el.setButtonTones, 'buttonTones');
+  bindSetting(el.setActivityCues, 'activityCues');
+  bindSetting(el.setAdjustStopped, 'adjustStopped', updateToggleButton);
   bindSetting(el.setShowCountdown, 'showCountdown', applyDisplay);
   bindSetting(el.setShowMeta, 'showMeta', applyDisplay);
   bindSetting(el.setShowSchedule, 'showSchedule', applyDisplay);
@@ -1579,10 +1632,11 @@
     applyDisplay();
     saveData();
   });
-  if (WIDE_MQ) {
-    if (WIDE_MQ.addEventListener) WIDE_MQ.addEventListener('change', applyLayout);
-    else if (WIDE_MQ.addListener) WIDE_MQ.addListener(applyLayout);
-  }
+  [WIDE_MQ, SHORT_LAND_MQ].forEach(function (mq) {
+    if (!mq) return;
+    if (mq.addEventListener) mq.addEventListener('change', applyLayout);
+    else if (mq.addListener) mq.addListener(applyLayout);
+  });
   el.setSand.addEventListener('change', function () {
     var v = el.setSand.value;
     if (v === 'custom') {

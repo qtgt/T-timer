@@ -823,12 +823,14 @@ dialog.sheet[open] { animation: pop .18s ease-out; }
   .schedule-strip { max-height: 98px; }
 }
 @media (max-height: 560px) and (orientation: landscape) and (max-width: 899px) {
-  .schedule { display: none; }
+  html[data-layout="below"] .schedule { display: none; }
 }
 
 /* ---------- cue options + landscape layout: schedule panel on the right ---------- */
 .schedule-panel { display: flex; flex-direction: column; min-height: 0; }
 .setting-grid.off { opacity: .5; }
+.switch-row.audio-only { transition: opacity .15s; }
+.switch-row.audio-only.off { opacity: .5; }
 .field select:disabled, .field input:disabled { opacity: .6; cursor: not-allowed; }
 
 /* data-layout="side" is set by the app: in Auto mode only when the window is at least 900px wide,
@@ -893,3 +895,98 @@ html[data-layout="side"][data-schedule="1"] .hotkeys { grid-column: 1 / -1; marg
   html[data-layout="side"][data-schedule="1"] .controls { margin-top: 12px; }
 }
 
+
+/* ---------- phone height fitting ----------
+   Below the 900px breakpoint the stage fills the viewport height: the schedule panel takes the
+   leftover space instead of leaving blank space at the bottom, and on shorter screens the dial,
+   paddings and gaps shrink so the timer card and schedule stay together on one screen. */
+@media (max-width: 899px) {
+  html[data-layout="below"] .app {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  html[data-layout="below"] .stage { flex: 1 1 auto; min-height: 0; }
+  html[data-layout="below"] .timer-card { flex: none; }
+  html[data-layout="below"][data-schedule="1"] .schedule {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 146px;
+  }
+  html[data-layout="below"][data-schedule="1"] .schedule-panel { flex: 1 1 auto; min-height: 0; }
+  html[data-layout="below"][data-schedule="1"] .schedule-strip { flex: 1 1 0; min-height: 0; max-height: none; }
+}
+@media (max-width: 899px) {
+  .hotkeys { display: none; }
+}
+@media (max-width: 899px) and (max-height: 860px) {
+  html[data-layout="below"] .app { padding-top: 12px; padding-bottom: 12px; }
+  html[data-layout="below"] .topbar { margin-bottom: 12px; }
+  html[data-layout="below"] .timer-card { padding: 16px 18px 14px; }
+  html[data-layout="below"] .ring-wrap { width: min(76vw, 320px, 33vh); margin: 6px auto 4px; }
+  html[data-layout="below"] .meta-row { margin-top: 6px; }
+  html[data-layout="below"] .adjust-row { margin-top: 6px; }
+  html[data-layout="below"] .controls { margin-top: 12px; }
+  html[data-layout="below"] .view-switch { margin-top: 8px; }
+  html[data-layout="below"][data-schedule="1"] .schedule { margin-top: 12px; padding: 11px 14px 9px; min-height: 130px; }
+  html[data-layout="below"] .schedule-head { margin-bottom: 6px; }
+  html[data-layout="below"] .schedule-strip { padding-top: 6px; }
+}
+@media (max-width: 899px) and (max-height: 760px) {
+  html[data-layout="below"] .app { padding-top: 10px; padding-bottom: 10px; }
+  html[data-layout="below"] .topbar { margin-bottom: 8px; }
+  html[data-layout="below"] .ring-wrap { width: min(64vw, 260px, 27vh); margin: 4px auto 2px; }
+  html[data-layout="below"] .timer-card { padding: 12px 14px 10px; }
+  html[data-layout="below"] .meta-row { margin-top: 4px; gap: 8px; }
+  html[data-layout="below"] .meta-item { padding: 6px 8px; }
+  html[data-layout="below"] .adjust-row { margin-top: 4px; gap: 6px; }
+  html[data-layout="below"] .adjust-row .btn { height: 46px; font-size: 13px; }
+  html[data-layout="below"] .controls { margin-top: 8px; gap: 8px; }
+  html[data-layout="below"] .controls .btn { height: 46px; font-size: 15px; border-radius: 14px; }
+  html[data-layout="below"] .view-switch { margin-top: 6px; }
+  html[data-layout="below"][data-schedule="1"] .schedule { margin-top: 8px; min-height: 128px; }
+  html[data-layout="below"] .hotkeys { display: none; }
+}
+@media (max-width: 899px) and (max-height: 600px) {
+  html[data-layout="below"] .app { padding-top: 8px; padding-bottom: 8px; }
+  html[data-layout="below"] .ring-wrap { width: min(58vw, 230px, 23vh); }
+  html[data-layout="below"] .adjust-row .btn { height: 42px; }
+  html[data-layout="below"] .controls .btn { height: 42px; }
+  html[data-layout="below"][data-schedule="1"] .schedule { min-height: 112px; }
+  html[data-layout="below"] .rep-row { height: 36px; }
+  html[data-layout="below"] .rep-track { height: 26px; }
+}
+
+/* phone held sideways: Auto picks the two-column layout; squeeze it to fit the short height */
+@media (max-height: 560px) and (orientation: landscape) and (max-width: 899px) {
+  html[data-layout="side"][data-schedule="1"] .app { padding-top: 8px; padding-bottom: 8px; max-width: 780px; }
+  html[data-layout="side"][data-schedule="1"] .topbar { margin-bottom: 8px; }
+  html[data-layout="side"][data-schedule="1"] .brand-mark { width: 32px; height: 32px; }
+  html[data-layout="side"][data-schedule="1"] .brand-text h1 { font-size: 16px; }
+  html[data-layout="side"][data-schedule="1"] .brand-text p { display: none; }
+  html[data-layout="side"][data-schedule="1"] .icon-btn,
+  html[data-layout="side"][data-schedule="1"] .pill-btn { height: 32px; min-width: 32px; padding: 0 9px; font-size: 12px; border-radius: 10px; }
+  html[data-layout="side"][data-schedule="1"] .stage { gap: 10px; }
+  html[data-layout="side"][data-schedule="1"] .timer-card { padding: 8px 12px 10px; border-radius: 22px; }
+  html[data-layout="side"][data-schedule="1"] .phase-row { min-height: 22px; }
+  html[data-layout="side"][data-schedule="1"] .badge { padding: 2px 9px; font-size: 11px; }
+  html[data-layout="side"][data-schedule="1"] .round-info { font-size: 11px; }
+  html[data-layout="side"][data-schedule="1"] .ring-wrap { width: min(100%, 300px, 30vh); margin: 2px auto; }
+  html[data-layout="side"][data-schedule="1"] .meta-row { margin-top: 2px; gap: 6px; }
+  html[data-layout="side"][data-schedule="1"] .meta-item { padding: 4px 6px; border-radius: 12px; gap: 0; }
+  html[data-layout="side"][data-schedule="1"] .meta-label { font-size: 10px; }
+  html[data-layout="side"][data-schedule="1"] .meta-value { font-size: 13px; }
+  html[data-layout="side"][data-schedule="1"] .adjust-row { margin-top: 4px; gap: 4px; }
+  html[data-layout="side"][data-schedule="1"] .adjust-row .btn { height: 34px; font-size: 12px; border-radius: 11px; }
+  html[data-layout="side"][data-schedule="1"] .controls { margin-top: 5px; gap: 6px; }
+  html[data-layout="side"][data-schedule="1"] .controls .btn { height: 34px; font-size: 13px; border-radius: 11px; }
+  html[data-layout="side"][data-schedule="1"] .view-switch { margin-top: 4px; padding: 2px; }
+  html[data-layout="side"][data-schedule="1"] .view-btn { padding: 3px 12px; font-size: 11px; }
+  html[data-layout="side"][data-schedule="1"] .schedule-panel { padding: 8px 10px 6px; }
+  html[data-layout="side"][data-schedule="1"] .schedule-head { margin-bottom: 4px; font-size: 11px; }
+  html[data-layout="side"][data-schedule="1"] .rep-row { height: 34px; }
+  html[data-layout="side"][data-schedule="1"] .rep-track { height: 26px; }
+  html[data-layout="side"][data-schedule="1"] .hotkeys { display: none; }
+}
