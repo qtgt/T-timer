@@ -285,6 +285,33 @@ button { cursor: pointer; }
 .meta-label { font-size: 12px; color: var(--muted); }
 .meta-value { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
+/* quick +/- controls for the current activity, below the next / total left row */
+.adjust-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+.adjust-row .btn {
+  height: 54px;
+  padding: 0 6px;
+  border-radius: 16px;
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  /* tinted with the current activity colour so the row stands out and still matches the dial */
+  background: color-mix(in srgb, var(--phase) 13%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--phase) 34%, transparent);
+  color: color-mix(in srgb, var(--phase) 62%, var(--text));
+}
+.adjust-row .btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--phase) 22%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--phase) 50%, transparent);
+}
+
 .controls {
   display: grid;
   grid-template-columns: 1fr 1.5fr 1fr;
@@ -518,6 +545,7 @@ dialog.sheet[open] { animation: pop .18s ease-out; }
 .sheet-head + .setting-grid { margin-top: -6px; }
 .sheet-head + .setting-title { margin-top: 2px; }
 .field.full { grid-column: 1 / -1; }
+.setting-sub.full { grid-column: 1 / -1; margin-bottom: 0; }
 
 /* settings: activity colour swatches and the dial font picker */
 .setting-sub { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 500; }
@@ -581,6 +609,8 @@ dialog.sheet[open] { animation: pop .18s ease-out; }
   .ring-wrap { width: min(100%, 380px); margin: 14px auto 10px; }
   .sub { font-size: calc(15px * var(--dial-scale, 1)); }
   .meta-value { font-size: 16px; }
+  .adjust-row { gap: 10px; margin-top: 10px; }
+  .adjust-row .btn { height: 58px; font-size: 15px; }
   .controls { gap: 12px; margin-top: 20px; }
   .controls .btn { height: 58px; }
   .cycle-stats { gap: 46px; }
@@ -598,6 +628,7 @@ dialog.sheet[open] { animation: pop .18s ease-out; }
   .meta-item { padding: 13px 10px; }
   .controls .btn { height: 62px; font-size: 17px; }
   .controls .btn.primary { font-size: 18px; }
+  .adjust-row .btn { height: 62px; font-size: 16px; }
   .plan-name { font-size: 16px; }
   .history-item { font-size: 14px; padding: 12px 15px; }
 }
@@ -610,6 +641,8 @@ dialog.sheet[open] { animation: pop .18s ease-out; }
   .timer-card { padding-top: 12px; padding-bottom: 12px; }
   .controls { margin-top: 10px; }
   .controls .btn { height: 44px; }
+  .adjust-row { gap: 6px; margin-top: 6px; }
+  .adjust-row .btn { height: 44px; font-size: 13px; border-radius: 14px; }
   .meta-row { margin-top: 4px; }
   .meta-item { padding: 7px 8px; }
   .view-switch { margin-top: 8px; }
@@ -629,6 +662,8 @@ dialog.sheet[open] { animation: pop .18s ease-out; }
   .brand-mark { width: 32px; height: 32px; }
   .controls { gap: 6px; }
   .controls .btn { padding: 0 8px; font-size: 14px; }
+  .adjust-row { gap: 5px; }
+  .adjust-row .btn { font-size: 12px; }
   .meta-value { font-size: 14px; }
 }
 
@@ -842,6 +877,8 @@ html[data-layout="side"][data-schedule="1"] .hotkeys { grid-column: 1 / -1; marg
   html[data-layout="side"][data-schedule="1"] .rep-seg .seg-name { display: none; }
   html[data-layout="side"][data-schedule="1"] .controls .btn { padding: 0 6px; font-size: 14px; }
   html[data-layout="side"][data-schedule="1"] .controls { gap: 6px; }
+  html[data-layout="side"][data-schedule="1"] .adjust-row { gap: 4px; margin-top: 6px; }
+  html[data-layout="side"][data-schedule="1"] .adjust-row .btn { height: 54px; padding: 0; font-size: 12px; border-radius: 16px; }
 }
 
 @media (min-width: 1400px) {
@@ -851,6 +888,8 @@ html[data-layout="side"][data-schedule="1"] .hotkeys { grid-column: 1 / -1; marg
 
 /* on shorter windows keep the dial a touch smaller so the hotkey hint stays on screen */
 @media (max-height: 860px) {
-  html[data-layout="side"][data-schedule="1"] .ring-wrap { width: min(100%, 330px); margin: 8px auto 6px; }
+  html[data-layout="side"][data-schedule="1"] .ring-wrap { width: min(100%, 300px); margin: 6px auto 4px; }
+  html[data-layout="side"][data-schedule="1"] .adjust-row { margin-top: 8px; }
+  html[data-layout="side"][data-schedule="1"] .controls { margin-top: 12px; }
 }
 

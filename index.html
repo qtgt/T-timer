@@ -84,6 +84,13 @@
         </div>
       </div>
 
+      <div id="adjustRow" class="adjust-row" role="group" aria-label="Adjust current activity">
+        <button id="btnAdjPlusShort" class="btn adjust" type="button">+10s</button>
+        <button id="btnAdjPlusLong" class="btn adjust" type="button">+30s</button>
+        <button id="btnAdjMinusLong" class="btn adjust" type="button">-30s</button>
+        <button id="btnAdjMinusShort" class="btn adjust" type="button">-10s</button>
+      </div>
+
       <div class="controls">
         <button id="btnReset" class="btn ghost" type="button" data-i18n="controls.reset">Reset</button>
         <button id="btnToggle" class="btn primary" type="button">Start</button>
@@ -228,7 +235,7 @@
       <input id="setVibrate" type="checkbox" class="switch">
     </label>
   </div>
-  <div class="setting-grid" id="audioOptions">
+  <div class="setting-grid audio-options" id="audioOptions">
     <label class="field full">
       <span data-i18n="settings.cueMode">Cue style</span>
       <select id="setCueMode">
@@ -238,6 +245,19 @@
         <option value="toneCues" data-i18n="cue.toneCues">Phases by tone, countdown by voice</option>
       </select>
     </label>
+  </div>
+  <div class="setting-grid pref-grid">
+    <p class="setting-sub full" data-i18n="settings.pref">Exercise preference</p>
+    <label class="field">
+      <span data-i18n="settings.prefShort">Short duration (s)</span>
+      <input id="setPrefShort" type="number" inputmode="numeric" min="1" max="600" step="1" value="10">
+    </label>
+    <label class="field">
+      <span data-i18n="settings.prefLong">Long duration (s)</span>
+      <input id="setPrefLong" type="number" inputmode="numeric" min="1" max="600" step="1" value="30">
+    </label>
+  </div>
+  <div class="setting-grid audio-options">
     <label class="field full">
       <span data-i18n="settings.tick">Countdown cue</span>
       <select id="setTick">

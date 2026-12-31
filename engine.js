@@ -199,6 +199,29 @@
     return { skipped: true, finished: false };
   }
 
+  // Adds or removes time on the current segment; everything after it shifts along.
+  // Removing at least what is left of the current segment skips to the next one.
+  function adjust(session, now, deltaMs) {
+    if (!session || session.finished || !deltaMs) return { adjusted: false, skipped: false, finished: !!(session && session.finished) };
+    var e = elapsedAt(session, now);
+    var idx = findIndex(session.segments, e);
+    if (idx < 0) return { adjusted: false, skipped: false, finished: true };
+    var seg = session.segments[idx];
+    var remaining = seg.end - e;
+    if (deltaMs < 0 && -deltaMs >= remaining) {
+      var res = skip(session, now);
+      return { adjusted: false, skipped: true, finished: res.finished };
+    }
+    seg.end += deltaMs;
+    seg.duration = (seg.end - seg.start) / 1000;
+    for (var i = idx + 1; i < session.segments.length; i++) {
+      session.segments[i].start += deltaMs;
+      session.segments[i].end += deltaMs;
+    }
+    session.total += deltaMs;
+    return { adjusted: true, skipped: false, finished: false, index: idx, deltaMs: deltaMs };
+  }
+
   function formatTime(ms) {
     var totalSec = Math.max(0, Math.ceil(ms / 1000));
     var h = Math.floor(totalSec / 3600);
@@ -225,6 +248,7 @@
     pause: pause,
     resume: resume,
     skip: skip,
+    adjust: adjust,
     formatTime: formatTime
   };
 });

@@ -27,6 +27,8 @@
       'view.phase': 'Phase', 'view.cycle': 'Round',
       'settings.title': 'Settings', 'settings.basic': 'Basic', 'settings.sound': 'Sound', 'settings.vibrate': 'Vibration', 'settings.tick': 'Countdown cue', 'settings.awake': 'Keep screen on while running',
       'settings.cues': 'Cues', 'settings.cueMode': 'Cue style', 'settings.customise': 'Customise',
+      'settings.pref': 'Exercise preference', 'settings.prefShort': 'Short duration (s)', 'settings.prefLong': 'Long duration (s)',
+      'adjust.group': 'Adjust current activity', 'adjust.add': 'Add {s} s to the current activity', 'adjust.sub': 'Subtract {s} s from the current activity',
       'settings.displayMode': 'Display mode', 'mode.auto': 'Auto', 'mode.landscape': 'Landscape (narrow)', 'mode.portrait': 'Portrait (wide)',
       'cue.tone': 'All tones', 'cue.voice': 'All voice (with 3-2-1)', 'cue.voiceCues': 'Phases by voice, countdown by tone', 'cue.toneCues': 'Phases by tone, countdown by voice',
       'settings.language': 'Language', 'settings.theme': 'Theme', 'settings.themeAuto': 'System', 'settings.themeLight': 'Light', 'settings.themeDark': 'Dark',
@@ -69,6 +71,8 @@
       'view.phase': '单段', 'view.cycle': '整轮',
       'settings.title': '设置', 'settings.basic': '基本', 'settings.sound': '声音', 'settings.vibrate': '震动', 'settings.tick': '倒计时提示', 'settings.awake': '运行时保持屏幕常亮',
       'settings.cues': '提示', 'settings.cueMode': '提示方式', 'settings.customise': '自定义',
+      'settings.pref': '运动偏好', 'settings.prefShort': '短时长（秒）', 'settings.prefLong': '长时长（秒）',
+      'adjust.group': '调整当前活动时间', 'adjust.add': '当前活动增加 {s} 秒', 'adjust.sub': '当前活动减少 {s} 秒',
       'settings.displayMode': '显示模式', 'mode.auto': '自动', 'mode.landscape': '横屏（窄屏）', 'mode.portrait': '竖屏（宽屏）',
       'cue.tone': '全提示音', 'cue.voice': '全语音（含 3、2、1）', 'cue.voiceCues': '活动语音 + 倒计时提示音', 'cue.toneCues': '活动提示音 + 倒计时语音',
       'settings.language': '语言', 'settings.theme': '主题', 'settings.themeAuto': '跟随系统', 'settings.themeLight': '浅色', 'settings.themeDark': '深色',
@@ -113,7 +117,7 @@
 
   /* ---------------- data ---------------- */
 
-  var DEFAULT_SETTINGS = { sound: true, cueMode: 'tone', vibrate: true, tickSeconds: 3, awake: true, showCountdown: true, showMeta: true, showSchedule: true, hourglass: true, sand: 'sand', colors: { prepare: '#8b5cf6', work: '#f97316', rest: '#0ea5e9', setRest: '#10b981' }, dialFont: 100, displayMode: 'auto', lang: 'en', theme: 'auto', view: 'phase' };
+  var DEFAULT_SETTINGS = { sound: true, cueMode: 'tone', vibrate: true, tickSeconds: 3, awake: true, showCountdown: true, showMeta: true, showSchedule: true, hourglass: true, sand: 'sand', colors: { prepare: '#8b5cf6', work: '#f97316', rest: '#0ea5e9', setRest: '#10b981' }, dialFont: 100, displayMode: 'auto', stepShort: 10, stepLong: 30, lang: 'en', theme: 'auto', view: 'phase' };
 
   var CUE_MODES = ['tone', 'voice', 'voiceCues', 'toneCues'];
   var DISPLAY_MODES = ['auto', 'landscape', 'portrait'];
@@ -152,6 +156,12 @@
     return 'sand';
   }
 
+  function clampStep(v, fallback) {
+    var n = typeof v === 'number' ? v : parseInt(v, 10);
+    if (!isFinite(n)) n = fallback;
+    return Math.max(1, Math.min(600, Math.round(n)));
+  }
+
   function sanitizeSettings(input) {
     input = input || {};
     var out = {};
@@ -185,6 +195,8 @@
     if (DISPLAY_MODES.indexOf(input.displayMode) !== -1) out.displayMode = input.displayMode;
     else if (input.wideSchedule === 'below') out.displayMode = 'portrait';
     else out.displayMode = DEFAULT_SETTINGS.displayMode;
+    out.stepShort = clampStep(input.stepShort, DEFAULT_SETTINGS.stepShort);
+    out.stepLong = clampStep(input.stepLong, DEFAULT_SETTINGS.stepLong);
     out.lang = input.lang === 'zh' ? 'zh' : 'en';
     out.theme = (input.theme === 'light' || input.theme === 'dark') ? input.theme : 'auto';
     out.view = input.view === 'cycle' ? 'cycle' : 'phase';
@@ -267,6 +279,9 @@
     ringProgress: $('ringProgress'), timeText: $('timeText'), subText: $('subText'),
     nextText: $('nextText'), totalText: $('totalText'),
     btnReset: $('btnReset'), btnToggle: $('btnToggle'), btnSkip: $('btnSkip'),
+    adjustRow: $('adjustRow'), btnAdjPlusShort: $('btnAdjPlusShort'), btnAdjPlusLong: $('btnAdjPlusLong'),
+    btnAdjMinusLong: $('btnAdjMinusLong'), btnAdjMinusShort: $('btnAdjMinusShort'),
+    setPrefShort: $('setPrefShort'), setPrefLong: $('setPrefLong'),
     btnNewPlan: $('btnNewPlan'), planList: $('planList'),
     btnClearHistory: $('btnClearHistory'), historyList: $('historyList'),
     scheduleStrip: $('scheduleStrip'), overallFill: $('overallFill'), schedulePercent: $('schedulePercent'),
@@ -546,6 +561,20 @@
     }
   }
 
+  // Adds or removes time on the current activity; cutting more than what is left skips it.
+  function adjustTime(deltaSec) {
+    if (!session || session.finished) return;
+    var res = E.adjust(session, Date.now(), deltaSec * 1000);
+    if (!res.adjusted && !res.skipped) return;
+    lastTickSecond = null;
+    if (res.finished) {
+      renderSnapshot(E.snapshot(session, Date.now()));
+      finishSession();
+    } else {
+      step();
+    }
+  }
+
   function resetTimer() {
     stopLoop();
     releaseWake();
@@ -587,12 +616,6 @@
   var SVG_NS = 'http://www.w3.org/2000/svg';
 
   function currentView() { return state.data.settings.view === 'cycle' ? 'cycle' : 'phase'; }
-
-  // SVG elements do not reflect the hidden IDL property, so toggle the attribute directly.
-  function setHidden(node, hide) {
-    if (hide) node.setAttribute('hidden', '');
-    else node.removeAttribute('hidden');
-  }
 
   // SVG elements do not reflect the hidden IDL property, so toggle the attribute directly.
   function setHidden(node, hide) {
@@ -930,6 +953,11 @@
     el.btnToggle.textContent = label;
     el.btnSkip.disabled = !session || session.finished;
     el.btnReset.disabled = !session;
+    var active = !!session && !session.finished;
+    el.btnAdjPlusShort.disabled = !active;
+    el.btnAdjPlusLong.disabled = !active;
+    el.btnAdjMinusLong.disabled = !active;
+    el.btnAdjMinusShort.disabled = !active;
   }
 
   function planSummary(plan) {
@@ -1128,6 +1156,22 @@
     applyLayout();
   }
 
+  /* The +/- buttons under the stats row use the short and long durations from the exercise preference. */
+  function syncStepUi() {
+    var s = state.data.settings;
+    el.setPrefShort.value = String(s.stepShort);
+    el.setPrefLong.value = String(s.stepLong);
+    el.btnAdjPlusShort.textContent = '+' + s.stepShort + 's';
+    el.btnAdjPlusLong.textContent = '+' + s.stepLong + 's';
+    el.btnAdjMinusLong.textContent = '-' + s.stepLong + 's';
+    el.btnAdjMinusShort.textContent = '-' + s.stepShort + 's';
+    el.adjustRow.setAttribute('aria-label', t('adjust.group'));
+    el.btnAdjPlusShort.setAttribute('aria-label', t('adjust.add', { s: s.stepShort }));
+    el.btnAdjPlusLong.setAttribute('aria-label', t('adjust.add', { s: s.stepLong }));
+    el.btnAdjMinusLong.setAttribute('aria-label', t('adjust.sub', { s: s.stepLong }));
+    el.btnAdjMinusShort.setAttribute('aria-label', t('adjust.sub', { s: s.stepShort }));
+  }
+
   /* The cue style and countdown pickers only matter while the master sound switch is on. */
   function syncAudioUi() {
     var s = state.data.settings;
@@ -1135,7 +1179,8 @@
     el.setCueMode.disabled = !s.sound;
     el.setTick.disabled = !s.sound;
     el.setTickCustom.disabled = !s.sound;
-    el.audioOptions.classList.toggle('off', !s.sound);
+    var groups = document.querySelectorAll('.audio-options');
+    for (var i = 0; i < groups.length; i++) groups[i].classList.toggle('off', !s.sound);
   }
 
   function syncSettingsInputs() {
@@ -1149,6 +1194,7 @@
     el.setHourglass.checked = s.hourglass;
     applySand();
     syncTickUi();
+    syncStepUi();
     syncAudioUi();
     applyDial();
     syncDialUi();
@@ -1421,6 +1467,10 @@
   el.btnToggle.addEventListener('click', toggleTimer);
   el.btnSkip.addEventListener('click', skipSegment);
   el.btnReset.addEventListener('click', resetTimer);
+  el.btnAdjPlusShort.addEventListener('click', function () { adjustTime(state.data.settings.stepShort); });
+  el.btnAdjPlusLong.addEventListener('click', function () { adjustTime(state.data.settings.stepLong); });
+  el.btnAdjMinusLong.addEventListener('click', function () { adjustTime(-state.data.settings.stepLong); });
+  el.btnAdjMinusShort.addEventListener('click', function () { adjustTime(-state.data.settings.stepShort); });
 
   el.btnLang.addEventListener('click', function () {
     state.data.settings.lang = lang() === 'en' ? 'zh' : 'en';
@@ -1508,6 +1558,20 @@
     if (state.data.settings.sound) {
       if (phaseVoice() || countdownVoice()) speak(t('speak.work')); else cue('work');
     }
+  });
+  [['setPrefShort', 'stepShort', 10], ['setPrefLong', 'stepLong', 30]].forEach(function (triple) {
+    var input = el[triple[0]];
+    input.addEventListener('input', function () {
+      if (input.value === '') return;
+      state.data.settings[triple[1]] = clampStep(input.value, triple[2]);
+      syncStepUi();
+      saveData();
+    });
+    input.addEventListener('change', function () {
+      state.data.settings[triple[1]] = clampStep(input.value, triple[2]);
+      syncStepUi();
+      saveData();
+    });
   });
   el.setDisplayMode.addEventListener('change', function () {
     var v = el.setDisplayMode.value;

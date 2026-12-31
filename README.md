@@ -20,17 +20,19 @@ The ring is split into three coloured phases — get ready, work, rest — and a
 - Hourglass: the dial face inside the ring is a soft fill that drains downward with the remaining time of the current segment. It uses its own sand colour — Sand, Slate, Mint, Rose or a custom colour — and the countdown digits and the T in the app logo are drawn in that same colour. The ring keeps the three phase colours.
 - **Schedule**: one row per rep, with that rep's activities inside as proportional coloured blocks. The current rep is pinned to the top of the list automatically; tap any block to jump straight to it. An overall progress bar and percentage sit above the rows. A **Display mode** setting decides where the schedule goes: *Auto* (default) uses two columns — timer card on the left, schedule on the right at the same height — when the window is at least 900 px wide, at least as wide as it is tall and at least 520 px tall, and keeps the schedule below the dial otherwise; *Landscape (narrow)* always uses the two-column layout (compactly on narrow screens); *Portrait (wide)* always keeps the schedule below the dial.
 - Controls: start / pause / resume, skip, reset, restart. On the web: `Space` start or pause, `S` skip, `R` reset, `V` switch view.
+- Time adjust buttons: four buttons sit under the Next / Total left row — `+10s`, `+30s`, `-30s`, `-10s` by default — and add time to or remove time from the current activity (extending or shortening it shifts everything after it, and Total left follows). Removing at least as much as the current activity has left skips straight to the next one. They match the height of Reset / Skip and take the current activity colour. The buttons are disabled until a session is running or paused; the two durations come from the exercise preference below.
 - Cues: one master **Sound** switch, then a **Cue style** dropdown decides which channel carries what:
   - *All tones* — phase changes and the countdown are tones.
   - *All voice (with 3-2-1)* — phase changes and the countdown are spoken.
   - *Phases by voice, countdown by tone* — spoken phase changes, tick tones for the countdown.
   - *Phases by tone, countdown by voice* — tones for phase changes, spoken countdown.
   The **Countdown cue** dropdown sets how many seconds before the end the countdown starts: Off, 3, 5, 10 seconds or a custom 1–60 seconds. **Vibration** is a separate switch, and **Keep screen on while running** keeps the device awake.
+- **Exercise preference** sits right under Cue style: its **Short duration** and **Long duration** (seconds, 1–600, default 10 and 30) are the amounts the four time adjust buttons add or remove, so the buttons read `+10s +30s -30s -10s` by default and follow any change.
 - Finishing a session records it in the history (last 100 sessions).
 
 **Plans & settings**
 - Plans live in their own sheet, behind the timer: create, edit, delete, switch. Switching while a session is active asks first.
-- Settings are grouped from top to bottom: **Basic** (language, theme, keep screen on, display mode), **Cues** (sound, vibration, cue style, countdown cue), **On screen** (countdown digits, "Next / Total left" row, schedule panel), **Customise** (hourglass fill and colour, activity colours, dial font size), and finally **Backup & restore**.
+- Settings are grouped from top to bottom: **Basic** (language, theme, keep screen on, display mode), **Cues** (sound, vibration, cue style, exercise preference, countdown cue), **On screen** (countdown digits, "Next / Total left" row, schedule panel), **Customise** (hourglass fill and colour, activity colours, dial font size), and finally **Backup & restore**.
 - Dropdowns follow one pattern: Off, a few presets, then Custom — the countdown cue offers Off / 3 / 5 / 10 seconds / custom seconds, the hourglass colour offers Sand / Slate / Mint / Rose / custom colour, the dial font size offers Small / Standard / Large / Extra large / custom percent (70–140 %).
 - **Activity colours**: the colours of Get ready, Work, Rest and Set rest are editable; they recolour the ring, badges, buttons, cycle arcs and schedule blocks together, and "Reset colours" restores the defaults.
 - **Dial font size** scales all three text layers inside the dial together: the big countdown digits, the small activity durations in Round view (with their labels), and the hint text under the digits. Digits are sized relative to the dial, so even the largest setting stays inside the ring.
@@ -55,7 +57,7 @@ The ring is split into three coloured phases — get ready, work, rest — and a
       "showCountdown": true, "showMeta": true, "showSchedule": true,
       "hourglass": true, "sand": "sand",
       "colors": { "prepare": "#8b5cf6", "work": "#f97316", "rest": "#0ea5e9", "setRest": "#10b981" },
-      "dialFont": 100, "displayMode": "auto",
+      "dialFont": 100, "displayMode": "auto", "stepShort": 10, "stepLong": 30,
       "lang": "en", "theme": "auto", "view": "phase"
     },
     "plans": [
@@ -75,6 +77,7 @@ Times are in seconds. Unknown fields are ignored, missing fields fall back to de
 - `sand` is `sand`, `slate`, `mint`, `rose` or a `#rrggbb` custom colour.
 - `colors` holds the activity colours as `#rrggbb` (missing or invalid entries fall back to the defaults above).
 - `dialFont` is the dial font scale in percent (70–140, 100 = standard).
+- `stepShort` and `stepLong` are the short and long durations in seconds (1–600, defaults 10 and 30) used by the time adjust buttons on the timer card.
 - `displayMode` is `auto`, `landscape` or `portrait` (see Display mode above).
 - Backups from earlier versions that stored `sound` / `voice` as two separate switches and a boolean `tick` are still accepted: `voice: true` becomes `cueMode: "voiceCues"`, and `tick: true/false` becomes `tickSeconds: 3/0`. An older `wideSchedule: "below"` becomes `displayMode: "portrait"`; any other old value becomes `auto`.
 
@@ -143,6 +146,8 @@ To keep the interface consistent, both the web app and the Android app use the s
 | Size of the big time, the small activity times and the hint text in the dial | dial font size | 表盘字体大小 |
 | The seconds before a phase ends when the countdown plays | countdown cue | 倒计时提示 |
 | Which channel (tones or voice) carries phase changes and the countdown | cue style | 提示方式 |
+| Short and long amounts used by the +/− buttons on the timer card | exercise preference (short / long duration) | 运动偏好（短时长 / 长时长） |
+| The four +/− buttons under Next / Total left | time adjust buttons | 时长调整按钮 |
 | Saved workout template | plan | 方案 |
 | Finished workout record | history | 记录 |
 | Export / import / erase screen | Backup & restore | 备份与还原 |
@@ -174,17 +179,19 @@ MIT — see [LICENSE](LICENSE).
 - 沙漏：圆环内部的表盘是一层柔和的填充，随当前阶段剩余时间向下退去。它使用单独的沙色（沙金、雾灰、薄荷、玫瑰四选一，也可自定义颜色），倒计时数字与应用左上角图标的 T 都使用同一种沙色；圆环仍保持三个阶段颜色。
 - **安排**：每个 rep 一行，行内按比例展示该 rep 的活动色块；当前 rep 会自动滚动置顶；点击任意色块可直接跳转；上方有总进度条与百分比。**显示模式**决定安排的位置：*自动*（默认）在窗口至少 900 px 宽、宽度不小于高度且高度至少 520 px 时变为两栏——计时卡片在左、安排在右且两者等高，否则安排在表盘下方；*横屏（窄屏）*始终使用两栏布局（窄屏下自动收紧间距）；*竖屏（宽屏）*始终单栏、安排在表盘下方。
 - 控制：开始/暂停/继续、跳过、重置、再来一次。网页版快捷键：`空格` 开始或暂停、`S` 跳过、`R` 重置、`V` 切换视图。
+- 时长调整按钮：“下一段 / 总剩余”下方有四个按钮，默认 `+10s`、`+30s`、`-30s`、`-10s`，用于增加或减少当前活动的时间（延长或缩短当前活动，后续活动与总剩余随之顺移）。减少量大于或等于当前活动剩余时长时，直接跳到下一段活动。按钮与“重置 / 跳过”等高，并使用当前活动的颜色突出显示。未开始或已结束时按钮不可用；两个时长值来自“运动偏好”。
 - 提示：最上面是总**声音**开关，下面的**提示方式**下拉决定阶段切换和倒计时分别由哪个通道承担：
   - *全提示音*：阶段切换与倒计时都用提示音。
   - *全语音（含 3、2、1）*：阶段切换与倒计时都用语音。
   - *活动语音 + 倒计时提示音*：阶段切换用语音，倒计时用滴答提示音。
   - *活动提示音 + 倒计时语音*：阶段切换用提示音，倒计时用语音报数。
   **倒计时提示**下拉决定结束前几秒开始倒计时：关闭、3 秒、5 秒、10 秒或自定义 1–60 秒。**震动**是单独的开关；**运行时保持屏幕常亮**单独控制屏幕。
+- **运动偏好**紧跟在“提示方式”下方：其中的**短时长**和**长时长**（秒，1–600，默认 10 和 30）就是四个时长调整按钮每次增减的秒数，所以默认按钮显示为 `+10s +30s -30s -10s`，修改后按钮文字随之更新。
 - 完整做完一次训练会写入记录（最多保留 100 条）。
 
 **方案与设置**
 - 方案放在独立的后台弹层：新建、编辑、删除、切换；计时进行中切换会先确认。
-- 设置从上到下依次分组：**基本**（语言、主题、运行时保持屏幕常亮、显示模式）、**提示**（声音、震动、提示方式、倒计时提示）、**界面显示**（表盘中间的倒计时、下一段/总剩余、安排进度条）、**自定义**（表盘沙漏及颜色、活动类型颜色、表盘字体大小），最后是**备份与还原**。
+- 设置从上到下依次分组：**基本**（语言、主题、运行时保持屏幕常亮、显示模式）、**提示**（声音、震动、提示方式、运动偏好、倒计时提示）、**界面显示**（表盘中间的倒计时、下一段/总剩余、安排进度条）、**自定义**（表盘沙漏及颜色、活动类型颜色、表盘字体大小），最后是**备份与还原**。
 - 下拉选项遵循同一套形式：关闭、几个预设、再加自定义——倒计时提示是 关闭 / 3 秒 / 5 秒 / 10 秒 / 自定义秒数，沙漏颜色是 沙金 / 雾灰 / 薄荷 / 玫瑰 / 自定义颜色，表盘字体大小是 小 / 标准 / 大 / 特大 / 自定义比例（70–140 %）。
 - **活动类型颜色**：准备、训练、休息、组间休息四种颜色都可修改，圆环、徽标、按钮、整轮圆弧和安排色块会一起换色；“恢复默认颜色”可一键还原。
 - **表盘字体大小**同时缩放表盘内的三层文字：大字（倒计时）、小字（整轮视图里的活动时长及其标签）和提示文字（数字下方的阶段名）；大字按表盘自身尺寸计算，调到最大也不会溢出圆环。
@@ -196,9 +203,9 @@ MIT — see [LICENSE](LICENSE).
 - 清空全部数据会恢复初始方案并保留偏好设置。
 - 网页版与 Android 版中承载导出、导入、清空的页面统一叫“备份与还原”。
 
-备份文件结构见上方 JSON 示例（时间单位为秒；未知字段忽略，缺失字段取默认值，`app` 不是 `T-timer` 的文件会被拒绝）。`sound` 是总声音开关，`cueMode` 取 `tone` / `voice` / `voiceCues` / `toneCues`；`tickSeconds` 为倒计时提示窗口（0 为关闭，其余 1–60）；`sand` 为 `sand` / `slate` / `mint` / `rose` 或 `#rrggbb` 自定义色；`colors` 存四种活动类型颜色的 `#rrggbb`（缺失或非法时回退默认值）；`dialFont` 为表盘字体比例（70–140，100 为标准）；`displayMode` 取 `auto` / `landscape` / `portrait`（含义见上文“显示模式”）。旧版本把 `sound` / `voice` 存成两个独立开关、`tick` 存成布尔值的备份仍可导入：`voice: true` 转为 `cueMode: "voiceCues"`，`tick: true/false` 转为 `tickSeconds: 3/0`；旧的 `wideSchedule: "below"` 转为 `displayMode: "portrait"`，其余旧值转为 `auto`。
+备份文件结构见上方 JSON 示例（时间单位为秒；未知字段忽略，缺失字段取默认值，`app` 不是 `T-timer` 的文件会被拒绝）。`sound` 是总声音开关，`cueMode` 取 `tone` / `voice` / `voiceCues` / `toneCues`；`tickSeconds` 为倒计时提示窗口（0 为关闭，其余 1–60）；`sand` 为 `sand` / `slate` / `mint` / `rose` 或 `#rrggbb` 自定义色；`colors` 存四种活动类型颜色的 `#rrggbb`（缺失或非法时回退默认值）；`dialFont` 为表盘字体比例（70–140，100 为标准）；`displayMode` 取 `auto` / `landscape` / `portrait`（含义见上文“显示模式”）；`stepShort` / `stepLong` 为时长调整按钮使用的短时长与长时长（秒，1–600，默认 10 与 30）。旧版本把 `sound` / `voice` 存成两个独立开关、`tick` 存成布尔值的备份仍可导入：`voice: true` 转为 `cueMode: "voiceCues"`，`tick: true/false` 转为 `tickSeconds: 3/0`；旧的 `wideSchedule: "below"` 转为 `displayMode: "portrait"`，其余旧值转为 `auto`。
 
-用词约定：整个圆形计时面叫**表盘**，彩色圆环带叫**圆环**，表盘内向下退去的填充叫**沙漏**，按 rep 分行的进度列表叫**安排**（单栏时在表盘下方，横屏显示模式下在右侧），决定安排位置的设置叫**显示模式**（自动 / 横屏（窄屏）/ 竖屏（宽屏）），准备/训练/休息/组间休息的颜色叫**活动类型颜色**，表盘内大字（倒计时）、小字（整轮视图的活动时长）和提示文字（阶段名）的大小叫**表盘字体大小**，结束前几秒开始响的提示叫**倒计时提示**，阶段切换与倒计时由提示音还是语音承担叫**提示方式**，训练模板叫**方案**，完成后的记录叫**记录**，导出/导入/清空所在的页面叫**备份与还原**，两种表盘视图叫**单段**与**整轮**。
+用词约定：整个圆形计时面叫**表盘**，彩色圆环带叫**圆环**，表盘内向下退去的填充叫**沙漏**，按 rep 分行的进度列表叫**安排**（单栏时在表盘下方，横屏显示模式下在右侧），决定安排位置的设置叫**显示模式**（自动 / 横屏（窄屏）/ 竖屏（宽屏）），准备/训练/休息/组间休息的颜色叫**活动类型颜色**，表盘内大字（倒计时）、小字（整轮视图的活动时长）和提示文字（阶段名）的大小叫**表盘字体大小**，结束前几秒开始响的提示叫**倒计时提示**，阶段切换与倒计时由提示音还是语音承担叫**提示方式**，时长调整按钮每次增减的短、长秒数叫**运动偏好**（短时长 / 长时长），表盘下方四个增减按钮叫**时长调整按钮**，训练模板叫**方案**，完成后的记录叫**记录**，导出/导入/清空所在的页面叫**备份与还原**，两种表盘视图叫**单段**与**整轮**。
 
 ### 网页版
 
