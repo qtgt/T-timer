@@ -1,5 +1,5 @@
 /* T-timer service worker: cache-first app shell so the timer works offline. */
-var CACHE = 't-timer-v3';
+var CACHE = 't-timer-v5';
 var ASSETS = [
   './',
   './index.html',

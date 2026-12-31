@@ -25,7 +25,7 @@
       'history.title': 'History', 'history.clear': 'Clear', 'history.empty': 'No sessions yet. Finished workouts show up here.',
       'hotkeys': 'Space: start / pause · S: skip · R: reset · V: switch view',
       'view.phase': 'Phase', 'view.cycle': 'Round',
-      'settings.title': 'Settings', 'settings.sound': 'Sound', 'settings.vibrate': 'Vibration', 'settings.tick': 'Countdown cue', 'settings.awake': 'Keep screen on while running',
+      'settings.title': 'Settings', 'settings.basic': 'Basic', 'settings.sound': 'Sound', 'settings.vibrate': 'Vibration', 'settings.tick': 'Countdown cue', 'settings.awake': 'Keep screen on while running',
       'settings.cues': 'Cues', 'settings.cueMode': 'Cue style', 'settings.customise': 'Customise',
       'cue.tone': 'All tones', 'cue.voice': 'All voice (with 3-2-1)', 'cue.voiceCues': 'Phases by voice, countdown by tone', 'cue.toneCues': 'Phases by tone, countdown by voice',
       'settings.language': 'Language', 'settings.theme': 'Theme', 'settings.themeAuto': 'System', 'settings.themeLight': 'Light', 'settings.themeDark': 'Dark',
@@ -34,6 +34,10 @@
       'settings.wideSchedule': 'Schedule on wide screens', 'wide.side': 'Right side', 'wide.below': 'Below the dial',
       'settings.hourglass': 'Hourglass fill', 'settings.sand': 'Hourglass colour',
       'settings.sandCustom': 'Custom colour',
+      'settings.colors': 'Activity colours', 'settings.colorsReset': 'Reset colours',
+      'settings.dialFont': 'Dial font size',
+      'font.small': 'Small', 'font.normal': 'Standard', 'font.large': 'Large', 'font.xlarge': 'Extra large',
+      'font.custom': 'Custom…', 'font.customLabel': 'Dial font size (%)',
       'sand.sand': 'Sand', 'sand.slate': 'Slate', 'sand.mint': 'Mint', 'sand.rose': 'Rose', 'sand.custom': 'Custom…',
       'tick.off': 'Off', 'tick.3': '3 seconds', 'tick.5': '5 seconds', 'tick.10': '10 seconds',
       'tick.custom': 'Custom…', 'tick.customLabel': 'Seconds before the end',
@@ -63,7 +67,7 @@
       'history.title': '记录', 'history.clear': '清空', 'history.empty': '还没有记录，完整做完一次训练会出现在这里。',
       'hotkeys': '空格：开始 / 暂停 · S：跳过 · R：重置 · V：切换视图',
       'view.phase': '单段', 'view.cycle': '整轮',
-      'settings.title': '设置', 'settings.sound': '声音', 'settings.vibrate': '震动', 'settings.tick': '倒计时提示', 'settings.awake': '运行时保持屏幕常亮',
+      'settings.title': '设置', 'settings.basic': '基本设置', 'settings.sound': '声音', 'settings.vibrate': '震动', 'settings.tick': '倒计时提示', 'settings.awake': '运行时保持屏幕常亮',
       'settings.cues': '提示', 'settings.cueMode': '提示方式', 'settings.customise': '自定义',
       'cue.tone': '全提示音', 'cue.voice': '全语音（含 3、2、1）', 'cue.voiceCues': '活动语音 + 倒计时提示音', 'cue.toneCues': '活动提示音 + 倒计时语音',
       'settings.language': '语言', 'settings.theme': '主题', 'settings.themeAuto': '跟随系统', 'settings.themeLight': '浅色', 'settings.themeDark': '深色',
@@ -72,6 +76,10 @@
       'settings.wideSchedule': '宽屏时安排位置', 'wide.side': '右侧', 'wide.below': '表盘下方',
       'settings.hourglass': '表盘沙漏', 'settings.sand': '沙漏颜色',
       'settings.sandCustom': '自定义颜色',
+      'settings.colors': '活动类型颜色', 'settings.colorsReset': '恢复默认颜色',
+      'settings.dialFont': '表盘字体大小',
+      'font.small': '小', 'font.normal': '标准', 'font.large': '大', 'font.xlarge': '特大',
+      'font.custom': '自定义…', 'font.customLabel': '表盘字体比例（%）',
       'sand.sand': '沙金', 'sand.slate': '雾灰', 'sand.mint': '薄荷', 'sand.rose': '玫瑰', 'sand.custom': '自定义…',
       'tick.off': '关闭', 'tick.3': '3 秒', 'tick.5': '5 秒', 'tick.10': '10 秒',
       'tick.custom': '自定义…', 'tick.customLabel': '结束前秒数',
@@ -105,9 +113,21 @@
 
   /* ---------------- data ---------------- */
 
-  var DEFAULT_SETTINGS = { sound: true, cueMode: 'tone', vibrate: true, tickSeconds: 3, awake: true, showCountdown: true, showMeta: true, showSchedule: true, hourglass: true, sand: 'sand', wideSchedule: 'side', lang: 'en', theme: 'auto', view: 'phase' };
+  var DEFAULT_SETTINGS = { sound: true, cueMode: 'tone', vibrate: true, tickSeconds: 3, awake: true, showCountdown: true, showMeta: true, showSchedule: true, hourglass: true, sand: 'sand', colors: { prepare: '#8b5cf6', work: '#f97316', rest: '#0ea5e9', setRest: '#10b981' }, dialFont: 100, wideSchedule: 'side', lang: 'en', theme: 'auto', view: 'phase' };
 
   var CUE_MODES = ['tone', 'voice', 'voiceCues', 'toneCues'];
+  var ACTIVITY_KINDS = ['prepare', 'work', 'rest', 'setRest'];
+
+  function cleanColors(input) {
+    var src = (input && typeof input === 'object') ? input : {};
+    var out = {};
+    for (var i = 0; i < ACTIVITY_KINDS.length; i++) {
+      var k = ACTIVITY_KINDS[i];
+      var v = src[k];
+      out[k] = (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v)) ? v.toLowerCase() : DEFAULT_SETTINGS.colors[k];
+    }
+    return out;
+  }
 
   function defaultPlans(l) {
     var names = (I18N[l] || I18N.en).defaults;
@@ -157,6 +177,9 @@
     out.showSchedule = typeof input.showSchedule === 'boolean' ? input.showSchedule : DEFAULT_SETTINGS.showSchedule;
     out.hourglass = typeof input.hourglass === 'boolean' ? input.hourglass : DEFAULT_SETTINGS.hourglass;
     out.sand = cleanSand(input.sand);
+    out.colors = cleanColors(input.colors);
+    var df = input.dialFont;
+    out.dialFont = (typeof df === 'number' && isFinite(df)) ? Math.max(70, Math.min(140, Math.round(df))) : DEFAULT_SETTINGS.dialFont;
     out.wideSchedule = input.wideSchedule === 'below' ? 'below' : 'side';
     out.lang = input.lang === 'zh' ? 'zh' : 'en';
     out.theme = (input.theme === 'light' || input.theme === 'dark') ? input.theme : 'auto';
@@ -253,6 +276,8 @@
     setShowCountdown: $('setShowCountdown'), setShowMeta: $('setShowMeta'), setShowSchedule: $('setShowSchedule'), metaRow: $('metaRow'), scheduleSection: $('scheduleSection'),
     setHourglass: $('setHourglass'), setSand: $('setSand'), hourglass: $('hourglass'), hourglassFill: $('hourglassFill'),
     setTickCustom: $('setTickCustom'), tickCustomField: $('tickCustomField'), setSandCustom: $('setSandCustom'), sandCustomField: $('sandCustomField'),
+    setColorPrepare: $('setColorPrepare'), setColorWork: $('setColorWork'), setColorRest: $('setColorRest'), setColorSetRest: $('setColorSetRest'),
+    btnResetColors: $('btnResetColors'), setDialFont: $('setDialFont'), setDialFontCustom: $('setDialFontCustom'), dialFontCustomField: $('dialFontCustomField'),
     setLang: $('setLang'), setTheme: $('setTheme'),
     dlgData: $('dlgData'), dataStats: $('dataStats'), btnExport: $('btnExport'), btnImport: $('btnImport'),
     fileImport: $('fileImport'), importBox: $('importBox'), importSummary: $('importSummary'),
@@ -627,7 +652,7 @@
       circle.setAttribute('r', r + '');
       circle.setAttribute('class', 'cycle-arc');
       circle.setAttribute('transform', 'rotate(-90 150 150)');
-      circle.style.stroke = 'var(--' + s.kind + ')';
+      circle.style.stroke = 'var(--' + s.kind.toLowerCase() + ')';
       circle.setAttribute('stroke-dasharray', draw + ' ' + (C - draw));
       circle.setAttribute('stroke-dashoffset', (-(offsetMs / cycle.totalMs) * C) + '');
       el.cycleArcs.appendChild(circle);
@@ -1048,6 +1073,34 @@
     return Math.max(1, Math.min(60, n));
   }
 
+  /* Activity colours and the dial font scale live in CSS custom properties on :root. */
+  function applyDial() {
+    var s = state.data.settings;
+    var root = document.documentElement;
+    for (var i = 0; i < ACTIVITY_KINDS.length; i++) {
+      root.style.setProperty('--' + ACTIVITY_KINDS[i].toLowerCase(), s.colors[ACTIVITY_KINDS[i]]);
+    }
+    root.style.setProperty('--dial-scale', String(s.dialFont / 100));
+  }
+
+  function clampDial(v) {
+    var n = parseInt(v, 10);
+    if (!isFinite(n)) n = 100;
+    return Math.max(70, Math.min(140, n));
+  }
+
+  function syncDialUi() {
+    var s = state.data.settings;
+    el.setColorPrepare.value = s.colors.prepare;
+    el.setColorWork.value = s.colors.work;
+    el.setColorRest.value = s.colors.rest;
+    el.setColorSetRest.value = s.colors.setRest;
+    var preset = (s.dialFont === 85 || s.dialFont === 100 || s.dialFont === 115 || s.dialFont === 130);
+    el.setDialFont.value = preset ? String(s.dialFont) : 'custom';
+    el.setDialFontCustom.value = String(s.dialFont);
+    setHidden(el.dialFontCustomField, preset);
+  }
+
   function applyDisplay() {
     var s = state.data.settings;
     setHidden(el.timeText, !s.showCountdown);
@@ -1081,6 +1134,8 @@
     applySand();
     syncTickUi();
     syncAudioUi();
+    applyDial();
+    syncDialUi();
     applyDisplay();
     el.setWideSchedule.value = s.wideSchedule === 'below' ? 'below' : 'side';
     el.setLang.value = s.lang;
@@ -1458,6 +1513,46 @@
     if (!/^#[0-9a-fA-F]{6}$/.test(el.setSandCustom.value)) return;
     state.data.settings.sand = el.setSandCustom.value.toLowerCase();
     applySand();
+    saveData();
+  });
+  [['setColorPrepare', 'prepare'], ['setColorWork', 'work'], ['setColorRest', 'rest'], ['setColorSetRest', 'setRest']].forEach(function (pair) {
+    var input = el[pair[0]];
+    input.addEventListener('input', function () {
+      if (!/^#[0-9a-fA-F]{6}$/.test(input.value)) return;
+      state.data.settings.colors[pair[1]] = input.value.toLowerCase();
+      applyDial();
+      saveData();
+    });
+  });
+  el.btnResetColors.addEventListener('click', function () {
+    state.data.settings.colors = cleanColors(null);
+    applyDial();
+    syncDialUi();
+    saveData();
+  });
+  el.setDialFont.addEventListener('change', function () {
+    var v = el.setDialFont.value;
+    if (v === 'custom') {
+      state.data.settings.dialFont = clampDial(el.setDialFontCustom.value);
+      setHidden(el.dialFontCustomField, false);
+      el.setDialFontCustom.value = String(state.data.settings.dialFont);
+    } else {
+      state.data.settings.dialFont = clampDial(v);
+      setHidden(el.dialFontCustomField, true);
+    }
+    applyDial();
+    saveData();
+  });
+  el.setDialFontCustom.addEventListener('input', function () {
+    if (el.setDialFontCustom.value === '') return;
+    state.data.settings.dialFont = clampDial(el.setDialFontCustom.value);
+    applyDial();
+    saveData();
+  });
+  el.setDialFontCustom.addEventListener('change', function () {
+    state.data.settings.dialFont = clampDial(el.setDialFontCustom.value);
+    el.setDialFontCustom.value = String(state.data.settings.dialFont);
+    applyDial();
     saveData();
   });
   el.setTick.addEventListener('change', function () {

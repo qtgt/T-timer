@@ -7,7 +7,8 @@
   --line: #e3e6ec;
   --text: #12161f;
   --muted: #687083;
-  --accent: #f97316;
+  --accent: var(--work);
+  --dial-scale: 1;
   --track: #e7e9ef;
   --prepare: #8b5cf6;
   --work: #f97316;
@@ -206,6 +207,7 @@ button { cursor: pointer; }
   width: min(76vw, 320px, 46vh);
   margin: 10px auto 6px;
   aspect-ratio: 1;
+  container-type: size;
 }
 
 .ring { width: 100%; height: 100%; display: block; }
@@ -248,11 +250,13 @@ button { cursor: pointer; }
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 0 26px;
+  padding: 0 18px;
 }
 
 .time {
   font-size: clamp(52px, 15vw, 76px);
+  /* digits are sized against the dial itself so the custom font scale can never spill out of the ring */
+  font-size: calc(20.5cqw * var(--dial-scale, 1));
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -261,7 +265,7 @@ button { cursor: pointer; }
   transition: color .3s;
 }
 .time[hidden], .meta-row[hidden], .schedule[hidden] { display: none; }
-.sub { margin-top: 8px; font-size: 14px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sub { margin-top: 8px; font-size: calc(14px * var(--dial-scale, 1)); color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .meta-row {
   display: grid;
@@ -339,11 +343,11 @@ button { cursor: pointer; }
 }
 .cycle-stats[hidden] { display: none; }
 .cs { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
-.cs-val { font-size: clamp(15px, 4.4vw, 19px); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
-.cs-label { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.cs-val { font-size: calc(clamp(15px, 4.4vw, 19px) * var(--dial-scale, 1)); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.cs-label { font-size: calc(10px * var(--dial-scale, 1)); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 
-.timer-card[data-view="cycle"] .time { font-size: clamp(44px, 12.5vw, 64px); }
-.timer-card[data-view="cycle"] .sub { margin-top: 6px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--phase); }
+.timer-card[data-view="cycle"] .time { font-size: calc(17cqw * var(--dial-scale, 1)); }
+.timer-card[data-view="cycle"] .sub { margin-top: 6px; font-size: calc(12px * var(--dial-scale, 1)); letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--phase); }
 
 .view-switch {
   display: flex;
@@ -512,7 +516,21 @@ dialog.sheet[open] { animation: pop .18s ease-out; }
 
 .setting-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 .sheet-head + .setting-grid { margin-top: -6px; }
+.sheet-head + .setting-title { margin-top: 2px; }
 .field.full { grid-column: 1 / -1; }
+
+/* settings: activity colour swatches and the dial font picker */
+.setting-sub { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 500; }
+.color-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+.color-cell { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.color-cell > span { font-size: 12px; color: var(--muted); font-weight: 500; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.color-cell input[type="color"] {
+  width: 100%; height: 36px; padding: 0;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface-2); cursor: pointer;
+}
+#btnResetColors { margin-bottom: 4px; }
+.dial-font { margin-top: 12px; }
 
 .data-actions { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 .import-box {
@@ -550,7 +568,6 @@ dialog.sheet[open] { animation: pop .18s ease-out; }
 @media (min-width: 640px) {
   .app { max-width: 600px; padding-left: 22px; padding-right: 22px; }
   .ring-wrap { width: min(56vw, 340px, 52vh); }
-  .time { font-size: clamp(64px, 9vw, 84px); }
 }
 
 /* desktop: centred single stage, larger card and controls */
@@ -562,9 +579,7 @@ dialog.sheet[open] { animation: pop .18s ease-out; }
 
   .timer-card { padding: 26px 28px 22px; border-radius: 30px; }
   .ring-wrap { width: min(100%, 380px); margin: 14px auto 10px; }
-  .time { font-size: clamp(72px, 7vw, 96px); }
-  .timer-card[data-view="cycle"] .time { font-size: clamp(58px, 5.4vw, 78px); }
-  .sub { font-size: 15px; }
+  .sub { font-size: calc(15px * var(--dial-scale, 1)); }
   .meta-value { font-size: 16px; }
   .controls { gap: 12px; margin-top: 20px; }
   .controls .btn { height: 58px; }
@@ -580,8 +595,6 @@ dialog.sheet[open] { animation: pop .18s ease-out; }
   .app { max-width: 720px; padding-top: 40px; }
   .timer-card { padding: 30px 34px 26px; border-radius: 32px; }
   .ring-wrap { width: min(100%, 430px); }
-  .time { font-size: clamp(84px, 6.4vw, 112px); }
-  .timer-card[data-view="cycle"] .time { font-size: clamp(68px, 5vw, 92px); }
   .meta-item { padding: 13px 10px; }
   .controls .btn { height: 62px; font-size: 17px; }
   .controls .btn.primary { font-size: 18px; }
@@ -594,7 +607,6 @@ dialog.sheet[open] { animation: pop .18s ease-out; }
   .app { max-width: 560px; padding-top: 10px; }
   .topbar { margin-bottom: 8px; }
   .ring-wrap { width: min(42vw, 230px, 52vh); margin: 4px auto; }
-  .time { font-size: clamp(38px, 9vh, 58px); }
   .timer-card { padding-top: 12px; padding-bottom: 12px; }
   .controls { margin-top: 10px; }
   .controls .btn { height: 44px; }
@@ -745,6 +757,13 @@ dialog.sheet[open] { animation: pop .18s ease-out; }
 .rep-seg[data-kind="work"] { --seg-color: var(--work); background: rgba(249, 115, 22, .16); border-color: rgba(249, 115, 22, .5); }
 .rep-seg[data-kind="rest"] { --seg-color: var(--rest); background: rgba(14, 165, 233, .16); border-color: rgba(14, 165, 233, .48); }
 .rep-seg[data-kind="setRest"] { --seg-color: var(--setrest); background: rgba(16, 185, 129, .16); border-color: rgba(16, 185, 129, .48); }
+/* follow the chosen activity colours (the rgba lines above stay as a fallback for browsers without color-mix) */
+@supports (background: color-mix(in srgb, red 10%, transparent)) {
+  .rep-seg[data-kind="prepare"] { background: color-mix(in srgb, var(--prepare) 16%, transparent); border-color: color-mix(in srgb, var(--prepare) 48%, transparent); }
+  .rep-seg[data-kind="work"] { background: color-mix(in srgb, var(--work) 16%, transparent); border-color: color-mix(in srgb, var(--work) 50%, transparent); }
+  .rep-seg[data-kind="rest"] { background: color-mix(in srgb, var(--rest) 16%, transparent); border-color: color-mix(in srgb, var(--rest) 48%, transparent); }
+  .rep-seg[data-kind="setRest"] { background: color-mix(in srgb, var(--setrest) 16%, transparent); border-color: color-mix(in srgb, var(--setrest) 48%, transparent); }
+}
 .rep-seg .seg-name { font-size: 11px; font-weight: 700; }
 .rep-seg .seg-time { font-size: 11px; font-variant-numeric: tabular-nums; opacity: .85; }
 .rep-seg.done { opacity: .42; }
@@ -816,6 +835,5 @@ dialog.sheet[open] { animation: pop .18s ease-out; }
 /* on shorter wide windows keep the dial a touch smaller so the hotkey hint stays on screen */
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 520px) and (max-height: 860px) {
   html[data-wide-sched="side"][data-schedule="1"] .ring-wrap { width: min(100%, 330px); margin: 8px auto 6px; }
-  html[data-wide-sched="side"][data-schedule="1"] .time { font-size: clamp(64px, 6vw, 84px); }
 }
 

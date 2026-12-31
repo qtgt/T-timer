@@ -183,6 +183,7 @@
     <h2 data-i18n="settings.title">Settings</h2>
     <button type="button" class="icon-btn close" data-close="dlgSettings" aria-label="Close">✕</button>
   </div>
+  <h3 class="setting-title" data-i18n="settings.basic">Basic</h3>
   <div class="setting-grid">
     <label class="field">
       <span data-i18n="settings.language">Language</span>
@@ -198,6 +199,12 @@
         <option value="light" data-i18n="settings.themeLight">Light</option>
         <option value="dark" data-i18n="settings.themeDark">Dark</option>
       </select>
+    </label>
+  </div>
+  <div class="setting-list">
+    <label class="switch-row">
+      <span data-i18n="settings.awake">Keep screen on while running</span>
+      <input id="setAwake" type="checkbox" class="switch">
     </label>
   </div>
   <h3 class="setting-title" data-i18n="settings.cues">Cues</h3>
@@ -250,10 +257,6 @@
       <span data-i18n="settings.showSchedule">Schedule panel</span>
       <input id="setShowSchedule" type="checkbox" class="switch">
     </label>
-    <label class="switch-row">
-      <span data-i18n="settings.awake">Keep screen on while running</span>
-      <input id="setAwake" type="checkbox" class="switch">
-    </label>
   </div>
   <div class="setting-grid">
     <label class="field">
@@ -285,6 +288,42 @@
     <label class="field" id="sandCustomField" hidden>
       <span data-i18n="settings.sandCustom">Custom colour</span>
       <input id="setSandCustom" type="color" value="#f5c04a">
+    </label>
+  </div>
+  <p class="setting-sub" data-i18n="settings.colors">Activity colours</p>
+  <div class="color-grid">
+    <label class="color-cell">
+      <span data-i18n="phase.prepare">Get ready</span>
+      <input id="setColorPrepare" type="color" value="#8b5cf6">
+    </label>
+    <label class="color-cell">
+      <span data-i18n="phase.work">Work</span>
+      <input id="setColorWork" type="color" value="#f97316">
+    </label>
+    <label class="color-cell">
+      <span data-i18n="phase.rest">Rest</span>
+      <input id="setColorRest" type="color" value="#0ea5e9">
+    </label>
+    <label class="color-cell">
+      <span data-i18n="phase.setRest">Set rest</span>
+      <input id="setColorSetRest" type="color" value="#10b981">
+    </label>
+  </div>
+  <button id="btnResetColors" class="btn small subtle" type="button" data-i18n="settings.colorsReset">Reset colours</button>
+  <div class="setting-grid dial-font">
+    <label class="field">
+      <span data-i18n="settings.dialFont">Dial font size</span>
+      <select id="setDialFont">
+        <option value="85" data-i18n="font.small">Small</option>
+        <option value="100" data-i18n="font.normal">Standard</option>
+        <option value="115" data-i18n="font.large">Large</option>
+        <option value="130" data-i18n="font.xlarge">Extra large</option>
+        <option value="custom" data-i18n="font.custom">Custom…</option>
+      </select>
+    </label>
+    <label class="field" id="dialFontCustomField" hidden>
+      <span data-i18n="font.customLabel">Dial font size (%)</span>
+      <input id="setDialFontCustom" type="number" min="70" max="140" step="5" inputmode="numeric" value="100">
     </label>
   </div>
   <hr class="sep">
