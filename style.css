@@ -1095,6 +1095,11 @@ html[data-layout="side"][data-schedule="1"] .copyright { grid-column: 1 / -1; ma
 /* ---------- help sheet ---------- */
 dialog.sheet.help { width: min(94vw, 500px); }
 .help-section + .help-section { margin-top: 14px; }
+.help-figs { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.38fr); gap: 12px; align-items: start; }
+.help-fig { margin: 0; min-width: 0; }
+.help-fig img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); }
+.help-fig.phone img { width: auto; max-width: 100%; height: auto; max-height: 300px; margin: 0 auto; }
+.help-fig figcaption { margin-top: 6px; font-size: var(--t-caption); line-height: 1.45; color: var(--muted); text-align: center; }
 .help-section h4 { margin: 0 0 4px; font-size: var(--t-control); font-weight: 700; }
 .help-section p { margin: 0; font-size: var(--t-note); line-height: 1.6; color: var(--muted); }
 

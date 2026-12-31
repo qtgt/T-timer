@@ -23,11 +23,11 @@ data class Plan(
 data class Segment(
     val index: Int,
     val kind: String,
-    val duration: Int,
+    var duration: Int,
     val round: Int,
     val set: Int,
-    val start: Long,
-    val end: Long
+    var start: Long,
+    var end: Long
 )
 
 data class Snapshot(
@@ -55,10 +55,18 @@ data class Cycle(
     val elapsedMs: Long
 )
 
+data class AdjustResult(
+    val adjusted: Boolean,
+    val skipped: Boolean,
+    val finished: Boolean,
+    val index: Int = -1,
+    val deltaMs: Long = 0L
+)
+
 class Session(
     val plan: Plan,
     val segments: List<Segment>,
-    val total: Long,
+    var total: Long,
     val startedAt: Long
 ) {
     var elapsed: Long = 0L
@@ -245,6 +253,32 @@ object Engine {
             else return mid
         }
         return -1
+    }
+
+    /**
+     * Adds or removes time on the current segment; everything after it shifts along.
+     * Removing at least what is left of the current segment skips to the next one.
+     */
+    fun adjust(session: Session, now: Long, deltaMs: Long): AdjustResult {
+        if (session.finished || deltaMs == 0L) return AdjustResult(false, false, session.finished)
+        val e = session.elapsedAt(now)
+        val idx = findIndex(session.segments, e)
+        if (idx < 0) return AdjustResult(false, false, true)
+        val seg = session.segments[idx]
+        val remaining = seg.end - e
+        if (deltaMs < 0 && -deltaMs >= remaining) {
+            val ended = session.skip(now)
+            return AdjustResult(false, true, ended)
+        }
+        seg.end += deltaMs
+        seg.duration = ((seg.end - seg.start) / 1000L).toInt()
+        for (i in idx + 1 until session.segments.size) {
+            val s = session.segments[i]
+            s.start += deltaMs
+            s.end += deltaMs
+        }
+        session.total += deltaMs
+        return AdjustResult(true, false, false, idx, deltaMs)
     }
 
     /** Segments of the round the current phase belongs to (prepare is grouped with round 1). */

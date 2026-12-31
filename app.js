@@ -46,6 +46,11 @@
       'tick.off': 'Off', 'tick.3': '3 seconds', 'tick.5': '5 seconds', 'tick.10': '10 seconds',
       'tick.custom': 'Custom…', 'tick.customLabel': 'Seconds before the end',
       'settings.more': 'Help & data', 'help.open': 'How to use', 'help.title': 'How to use',
+      'help.galleryTitle': 'At a glance',
+      'help.figPhone': 'Phone (portrait): the schedule sits below the dial.',
+      'help.figPhoneAlt': 'T-timer on a phone in portrait layout',
+      'help.figTablet': 'Tablet (landscape): the schedule sits on the right.',
+      'help.figTabletAlt': 'T-timer on a tablet in landscape layout',
       'help.quickTitle': 'Start a workout',
       'help.quick': 'Pick a plan from [[e|Plans]], then press [[e|Start]]. [[e|Space]] starts or pauses, [[e|S]] skips the current activity, [[e|R]] resets and [[e|V]] switches between [[e|Phase]] and [[e|Round]]. A finished workout is saved to [[e|History]] inside Plans.',
       'help.termsTitle': 'Key terms',
@@ -126,6 +131,11 @@
       'tick.off': '关闭', 'tick.3': '3 秒', 'tick.5': '5 秒', 'tick.10': '10 秒',
       'tick.custom': '自定义…', 'tick.customLabel': '结束前秒数',
       'settings.more': '帮助与数据', 'help.open': '使用说明', 'help.title': '使用说明',
+      'help.galleryTitle': '界面一览',
+      'help.figPhone': '手机竖屏：安排在表盘下方。',
+      'help.figPhoneAlt': '手机竖屏下的 T-timer 界面',
+      'help.figTablet': '平板横屏：安排在右侧。',
+      'help.figTabletAlt': '平板横屏下的 T-timer 界面',
       'help.quickTitle': '开始训练',
       'help.quick': '在[[e|方案]]里选一个方案，然后点[[e|开始]]。[[e|空格键]]开始或暂停，[[e|S]] 跳过当前活动，[[e|R]] 重置，[[e|V]] 在[[e|单段]]和[[e|整轮]]之间切换。完整做完的训练会保存在“方案”里的[[e|记录]]中。',
       'help.termsTitle': '术语速查',
@@ -1195,6 +1205,10 @@
     var titles = document.querySelectorAll('[data-i18n-title]');
     for (var j = 0; j < titles.length; j++) {
       titles[j].title = t(titles[j].getAttribute('data-i18n-title'));
+    }
+    var alts = document.querySelectorAll('[data-i18n-alt]');
+    for (var a = 0; a < alts.length; a++) {
+      alts[a].setAttribute('alt', t(alts[a].getAttribute('data-i18n-alt')));
     }
     el.pfName.placeholder = t('plan.namePlaceholder');
     el.btnLang.textContent = lang() === 'en' ? '中文' : 'EN';

@@ -27,8 +27,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,17 +58,19 @@ import com.qtgt.ttimer.Engine
 import com.qtgt.ttimer.I18n
 import com.qtgt.ttimer.Plan
 import com.qtgt.ttimer.Segment
+import com.qtgt.ttimer.Settings
 import com.qtgt.ttimer.Snapshot
 import com.qtgt.ttimer.Store
 import com.qtgt.ttimer.TimerController
 import kotlinx.coroutines.delay
 
-private enum class Overlay { NONE, PLANS, PLAN_EDITOR, SETTINGS, DATA }
+private enum class Overlay { NONE, PLANS, PLAN_EDITOR, SETTINGS, HELP, DATA }
 
 @Composable
 fun TimerApp(controller: TimerController) {
-    val dark = resolveDark(controller.data.settings.theme, systemDark())
-    TTimerTheme(dark, controller.data.settings.sand) {
+    val settings = controller.data.settings
+    val dark = resolveDark(settings.theme, systemDark())
+    TTimerTheme(dark, settings.sand, settings.colors) {
         val c = colors
         Box(
             Modifier.fillMaxSize().background(
@@ -94,8 +96,6 @@ fun TimerScreen(controller: TimerController, dark: Boolean) {
     val segments: List<Segment> = if (liveSnap != null) controller.segments else temp.segments
     val finished = display.finished
     val hasSession = controller.hasActiveSession
-    val ringReserve = (if (settings.showMeta) 244.dp else 174.dp)
-    val ringMax = if (settings.showSchedule) 330.dp else 360.dp
 
     var overlay by remember { mutableStateOf(Overlay.NONE) }
     var editingPlan by remember { mutableStateOf<Plan?>(null) }
@@ -155,46 +155,89 @@ fun TimerScreen(controller: TimerController, dark: Boolean) {
 
     Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
+            val screenW = maxWidth
             val screenH = maxHeight
-            val short = screenH < 430.dp
+            val mode = settings.displayMode
+            val wide = screenW >= 900.dp && screenW >= screenH && screenH >= 520.dp
+            val shortLand = screenW > screenH && screenH < 560.dp && screenW < 900.dp
+            val side = mode == "landscape" || (mode != "portrait" && (wide || shortLand))
+            val compact = screenH < 430.dp
+            val dense = screenH < 700.dp
+
+            val timerBody: @Composable (Dp, Boolean, Boolean, Modifier) -> Unit = { ring, compactMode, denseMode, m ->
+                TimerBody(
+                    controller = controller, plan = plan, segments = segments, snap = display,
+                    running = running, lang = lang, view = settings.view, ring = ring,
+                    finished = finished, compact = compactMode, dense = denseMode,
+                    onToggle = { controller.toggleTimer() },
+                    onSkip = { controller.skipSegment() },
+                    onReset = { controller.resetTimer() },
+                    onAdjust = { delta -> controller.adjustTime(delta) },
+                    modifier = m
+                )
+            }
+
             Column(Modifier.fillMaxSize()) {
                 TopBar(controller, dark, onPlans = { overlay = Overlay.PLANS }, onSettings = { overlay = Overlay.SETTINGS })
-                if (!short) {
-                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
-                        val ring = (maxHeight - ringReserve).coerceIn(120.dp, ringMax)
-                        TimerBody(
-                            controller = controller, plan = plan, segments = segments, snap = display,
-                            running = running, lang = lang, view = settings.view, ring = ring,
-                            finished = finished, compact = false,
-                            showCountdown = settings.showCountdown, showMeta = settings.showMeta,
-                            onToggle = { controller.toggleTimer() },
-                            onSkip = { controller.skipSegment() },
-                            onReset = { controller.resetTimer() },
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
+                if (side) {
                     if (settings.showSchedule) {
-                        ScheduleSection(
-                            segments = segments, plan = plan, snap = display, lang = lang,
-                            interactive = hasSession,
-                            maxRows = if (screenH < 720.dp) 2 else 3,
-                            onJump = { controller.jumpToSegment(it) },
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 12.dp, bottom = 10.dp)
-                        )
+                        Row(
+                            Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            BoxWithConstraints(Modifier.weight(1.12f).fillMaxHeight()) {
+                                val ring = if (compact) {
+                                    minOf(maxHeight - 20.dp, 240.dp, maxWidth * 0.42f, maxHeight * 0.62f).coerceAtLeast(90.dp)
+                                } else {
+                                    (maxHeight - 310.dp).coerceIn(120.dp, 330.dp)
+                                }
+                                timerBody(ring, compact, compact, Modifier.fillMaxSize())
+                            }
+                            ScheduleSection(
+                                segments = segments, plan = plan, snap = display, lang = lang,
+                                interactive = hasSession,
+                                onJump = { controller.jumpToSegment(it) },
+                                modifier = Modifier.weight(.88f).fillMaxHeight()
+                            )
+                        }
+                    } else {
+                        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
+                            val ring = if (compact) {
+                                minOf(maxHeight - 20.dp, 240.dp, maxWidth * 0.42f, maxHeight * 0.62f).coerceAtLeast(90.dp)
+                            } else {
+                                (maxHeight - 310.dp).coerceIn(120.dp, 340.dp)
+                            }
+                            timerBody(ring, compact, compact, Modifier.fillMaxSize())
+                        }
                     }
                 } else {
-                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
-                        val ring = (maxHeight - 24.dp).coerceIn(110.dp, 250.dp)
-                        TimerBody(
-                            controller = controller, plan = plan, segments = segments, snap = display,
-                            running = running, lang = lang, view = settings.view, ring = ring,
-                            finished = finished, compact = true,
-                            showCountdown = settings.showCountdown, showMeta = settings.showMeta,
-                            onToggle = { controller.toggleTimer() },
-                            onSkip = { controller.skipSegment() },
-                            onReset = { controller.resetTimer() },
-                            modifier = Modifier.fillMaxSize()
-                        )
+                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
+                        val reserve = when {
+                            !settings.showSchedule -> 330.dp
+                            dense -> 450.dp
+                            else -> 500.dp
+                        }
+                        val byHeight = maxHeight - reserve
+                        val cap = when {
+                            maxHeight < 600.dp -> minOf(maxWidth * 0.58f, 230.dp, maxHeight * 0.23f)
+                            maxHeight < 760.dp -> minOf(maxWidth * 0.64f, 260.dp, maxHeight * 0.27f)
+                            maxHeight < 860.dp -> minOf(maxWidth * 0.76f, 320.dp, maxHeight * 0.33f)
+                            else -> minOf(maxWidth * 0.80f, 330.dp, maxHeight * 0.34f)
+                        }
+                        val ring = minOf(cap, byHeight.coerceAtLeast(96.dp)).coerceAtLeast(90.dp)
+                        Column(Modifier.fillMaxSize()) {
+                            timerBody(ring, false, dense, Modifier.fillMaxWidth())
+                            if (settings.showSchedule) {
+                                ScheduleSection(
+                                    segments = segments, plan = plan, snap = display, lang = lang,
+                                    interactive = hasSession,
+                                    onJump = { controller.jumpToSegment(it) },
+                                    modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 10.dp, bottom = 10.dp)
+                                )
+                            } else {
+                                Spacer(Modifier.weight(1f))
+                            }
+                        }
                     }
                 }
             }
@@ -251,7 +294,12 @@ fun TimerScreen(controller: TimerController, dark: Boolean) {
         Overlay.SETTINGS -> SettingsSheet(
             controller = controller,
             onClose = { overlay = Overlay.NONE },
+            onOpenHelp = { overlay = Overlay.HELP },
             onOpenData = { overlay = Overlay.DATA }
+        )
+        Overlay.HELP -> HelpSheet(
+            controller = controller,
+            onClose = { overlay = Overlay.SETTINGS }
         )
         Overlay.DATA -> DataSheet(
             controller = controller,
@@ -366,19 +414,26 @@ private fun TimerBody(
     ring: Dp,
     finished: Boolean,
     compact: Boolean,
-    showCountdown: Boolean,
-    showMeta: Boolean,
+    dense: Boolean,
     onToggle: () -> Unit,
     onSkip: () -> Unit,
     onReset: () -> Unit,
+    onAdjust: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val c = colors
+    val settings: Settings = controller.data.settings
     val hasSession = controller.hasActiveSession
     val phaseKind = snap.segment?.kind ?: Engine.KIND_PREPARE
-    val phaseColor = if (finished) Palette.Done else Palette.phase(phaseKind)
+    val phaseColor = if (finished) c.done else c.phase(phaseKind)
     val cardShape = RoundedCornerShape(26.dp)
-    val hourglass = controller.data.settings.hourglass
+    val hourglass = settings.hourglass
+    val small = compact || dense
+    val controlsH = if (small) 44.dp else 54.dp
+    val adjustH = if (small) 42.dp else 54.dp
+    val canAdjust = hasSession || settings.adjustStopped
+    val adjBg = mixColor(phaseColor, c.surface2, 0.13f)
+    val adjBorder = phaseColor.copy(alpha = 0.34f)
 
     val badgeRow: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -391,7 +446,7 @@ private fun TimerBody(
     }
     val metaRow: @Composable (Modifier) -> Unit = { m ->
         Row(m.widthIn(max = 420.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (showMeta) {
+            if (settings.showMeta) {
                 MetaItem(I18n.t(lang, "timer.next"), nextText(snap, lang), Modifier.weight(1f))
                 MetaItem(
                     I18n.t(lang, "timer.totalLeft"),
@@ -401,19 +456,46 @@ private fun TimerBody(
             }
         }
     }
+    val adjustRow: @Composable (Modifier) -> Unit = { m ->
+        Row(m.widthIn(max = 420.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Btn(
+                "+${settings.stepShort}s", onClick = { onAdjust(settings.stepShort) },
+                enabled = canAdjust, modifier = Modifier.weight(1f), height = adjustH,
+                fontSize = if (small) 13 else 14, background = adjBg, borderColor = adjBorder, textColor = c.text
+            )
+            Btn(
+                "+${settings.stepLong}s", onClick = { onAdjust(settings.stepLong) },
+                enabled = canAdjust, modifier = Modifier.weight(1f), height = adjustH,
+                fontSize = if (small) 13 else 14, background = adjBg, borderColor = adjBorder, textColor = c.text
+            )
+            Btn(
+                "-${settings.stepLong}s", onClick = { onAdjust(-settings.stepLong) },
+                enabled = canAdjust, modifier = Modifier.weight(1f), height = adjustH,
+                fontSize = if (small) 13 else 14, background = adjBg, borderColor = adjBorder, textColor = c.text
+            )
+            Btn(
+                "-${settings.stepShort}s", onClick = { onAdjust(-settings.stepShort) },
+                enabled = canAdjust, modifier = Modifier.weight(1f), height = adjustH,
+                fontSize = if (small) 13 else 14, background = adjBg, borderColor = adjBorder, textColor = c.text
+            )
+        }
+    }
     val controls: @Composable (Modifier) -> Unit = { m ->
         Row(m.widthIn(max = 420.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Btn(
                 I18n.t(lang, "controls.reset"), onClick = onReset, enabled = hasSession,
-                modifier = Modifier.weight(1f), height = 54.dp, fontSize = 15
+                modifier = Modifier.weight(1f), height = controlsH, fontSize = if (small) 14 else 15,
+                background = c.surface2, borderColor = Color.Transparent
             )
             Btn(
                 toggleLabel(lang, finished, running, hasSession), onClick = onToggle, primary = true,
-                modifier = Modifier.weight(1.5f), height = 54.dp, fontSize = 17
+                primaryColor = phaseColor,
+                modifier = Modifier.weight(1.5f), height = controlsH, fontSize = if (small) 15 else 17
             )
             Btn(
                 I18n.t(lang, "controls.skip"), onClick = onSkip, enabled = hasSession && !finished,
-                modifier = Modifier.weight(1f), height = 54.dp, fontSize = 15
+                modifier = Modifier.weight(1f), height = controlsH, fontSize = if (small) 14 else 15,
+                background = c.surface2, borderColor = Color.Transparent
             )
         }
     }
@@ -423,51 +505,70 @@ private fun TimerBody(
             view
         ) { controller.setView(it) }
     }
+    val ringView: @Composable () -> Unit = {
+        TimerRing(
+            segments, snap, view, lang, ring,
+            showCountdown = settings.showCountdown, hourglass = hourglass,
+            dialFontBig = settings.dialFontBig, dialFontSmall = settings.dialFontSmall, dialFontLabel = settings.dialFontLabel
+        )
+    }
 
     if (!compact) {
-        Column(
-            modifier.clip(cardShape).background(c.surface).border(1.dp, c.line, cardShape)
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            badgeRow()
-            Spacer(Modifier.height(10.dp))
-            TimerRing(segments, snap, view, lang, ring, showCountdown, hourglass)
-            Spacer(Modifier.height(8.dp))
-            if (showMeta) {
-                metaRow(Modifier.fillMaxWidth())
-                Spacer(Modifier.height(12.dp))
-            } else {
-                Spacer(Modifier.height(6.dp))
-            }
-            controls(Modifier.fillMaxWidth())
-            Spacer(Modifier.height(10.dp))
-            viewSwitch()
-        }
-    } else {
-        Row(
-            modifier.clip(cardShape).background(c.surface).border(1.dp, c.line, cardShape).padding(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            TimerRing(segments, snap, view, lang, ring, showCountdown, hourglass)
-            Spacer(Modifier.width(14.dp))
+        Box(modifier.clip(cardShape).background(c.surface).border(1.dp, c.line, cardShape)) {
             Column(
-                Modifier.weight(1f),
+                Modifier.fillMaxWidth().padding(
+                    horizontal = if (dense) 14.dp else 14.dp,
+                    vertical = if (dense) 10.dp else 12.dp
+                ),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
                 badgeRow()
-                Spacer(Modifier.height(6.dp))
-                if (showMeta) {
+                Spacer(Modifier.height(if (dense) 6.dp else 10.dp))
+                ringView()
+                Spacer(Modifier.height(if (dense) 4.dp else 8.dp))
+                if (settings.showMeta) {
                     metaRow(Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(if (dense) 6.dp else 12.dp))
+                } else {
+                    Spacer(Modifier.height(if (dense) 4.dp else 6.dp))
                 }
+                adjustRow(Modifier.fillMaxWidth())
+                Spacer(Modifier.height(if (dense) 6.dp else 8.dp))
                 controls(Modifier.fillMaxWidth())
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(if (dense) 6.dp else 10.dp))
                 viewSwitch()
             }
+            Box(Modifier.align(Alignment.TopStart).fillMaxWidth().height(4.dp).background(phaseColor))
+        }
+    } else {
+        Box(modifier.clip(cardShape).background(c.surface).border(1.dp, c.line, cardShape)) {
+            Row(
+                Modifier.fillMaxWidth().padding(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                ringView()
+                Spacer(Modifier.width(14.dp))
+                Column(
+                    Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    badgeRow()
+                    Spacer(Modifier.height(6.dp))
+                    if (settings.showMeta) {
+                        metaRow(Modifier.fillMaxWidth())
+                        Spacer(Modifier.height(6.dp))
+                    }
+                    adjustRow(Modifier.fillMaxWidth())
+                    Spacer(Modifier.height(6.dp))
+                    controls(Modifier.fillMaxWidth())
+                    Spacer(Modifier.height(6.dp))
+                    viewSwitch()
+                }
+            }
+            Box(Modifier.align(Alignment.TopStart).fillMaxWidth().height(4.dp).background(phaseColor))
         }
     }
 }
@@ -533,7 +634,6 @@ private fun ScheduleSection(
     snap: Snapshot,
     lang: String,
     interactive: Boolean,
-    maxRows: Int,
     onJump: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -542,14 +642,13 @@ private fun ScheduleSection(
     val elapsed = snap.elapsedMs.coerceIn(0L, total)
     val pct = ((elapsed.toFloat() / total) * 100f).toInt().coerceIn(0, 100)
     val finished = snap.finished
-    val activeColor = if (finished) Palette.Done else Palette.phase(snap.segment?.kind ?: Engine.KIND_PREPARE)
+    val activeColor = if (finished) c.done else c.phase(snap.segment?.kind ?: Engine.KIND_PREPARE)
     val groups = remember(segments, plan, lang) { scheduleGroups(segments, plan, lang) }
     val activeGroup = if (finished) -1 else groups.indexOfFirst { g -> g.segs.any { it.index == snap.index } }
     val shape = RoundedCornerShape(22.dp)
 
     val rowH = 40.dp
     val gap = 6.dp
-    val rows = maxRows.coerceAtLeast(1)
     val stepPx = with(LocalDensity.current) { (rowH + gap).roundToPx() }
     val scroll = rememberScrollState()
     LaunchedEffect(activeGroup, groups.size) {
@@ -577,7 +676,7 @@ private fun ScheduleSection(
         }
         Spacer(Modifier.height(10.dp))
         Column(
-            Modifier.fillMaxWidth().height(rowH * rows + gap * (rows - 1)).verticalScroll(scroll),
+            Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll),
             verticalArrangement = Arrangement.spacedBy(gap)
         ) {
             groups.forEachIndexed { gi, group ->
@@ -641,7 +740,7 @@ private fun ScheduleBlock(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val color = Palette.phase(seg.kind)
+    val color = colors.phase(seg.kind)
     val text = I18n.t(lang, "phase.${seg.kind}") + " " + Engine.formatTime(seg.duration * 1000L)
     val shape = RoundedCornerShape(8.dp)
     Box(
@@ -690,7 +789,7 @@ fun ConfirmDialog(
         title = { Text(title, fontWeight = FontWeight.Bold, fontSize = 18.sp) },
         text = { Text(text, fontSize = 14.sp) },
         confirmButton = {
-            TextButton(onClick = onOk) { Text(ok, color = Palette.Work, fontWeight = FontWeight.Bold) }
+            TextButton(onClick = onOk) { Text(ok, color = c.work, fontWeight = FontWeight.Bold) }
         },
         dismissButton = {
             TextButton(onClick = onCancel) { Text(cancel, color = c.muted, fontWeight = FontWeight.SemiBold) }

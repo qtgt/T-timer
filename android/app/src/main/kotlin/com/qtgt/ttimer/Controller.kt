@@ -11,6 +11,7 @@ import android.media.AudioManager
 import android.media.ToneGenerator
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.VibrationEffect
@@ -109,12 +110,15 @@ class TimerController(private val ctx: Context) {
             s.pause(now)
             isRunning = false
             stopTicker()
+            uiTone("pause")
             snapshot = s.snapshot(now)
         } else {
             s.resume(now)
             isRunning = true
             ensureAudio()
             scheduleTick()
+            // a session prepared by the adjust buttons has not played its first phase cue yet
+            if (s.index != -1) uiTone("resume")
             snapshot = s.snapshot(now)
         }
     }
@@ -147,7 +151,7 @@ class TimerController(private val ctx: Context) {
             val sec = ((snap.remainingMs + 999) / 1000).toInt()
             if (sec != lastTickSecond) {
                 lastTickSecond = sec
-                tickTone()
+                countdownCue(sec)
             }
         }
         snapshot = snap
@@ -190,7 +194,51 @@ class TimerController(private val ctx: Context) {
         }
     }
 
+    /**
+     * Adds or removes time on the current activity; cutting more than what is left skips it.
+     * When nothing is running (not started yet, or just finished) and the setting allows it,
+     * a paused session is prepared and the first activity of the upcoming run is adjusted instead.
+     */
+    fun adjustTime(deltaSec: Int) {
+        val now = System.currentTimeMillis()
+        var prepared = false
+        var s = session
+        if (s == null || s.finished) {
+            if (!data.settings.adjustStopped) return
+            val fresh = Engine.createSession(activePlan, now)
+            if (fresh.finished) return
+            fresh.running = false
+            fresh.elapsed = 0L
+            fresh.runStart = now
+            session = fresh
+            s = fresh
+            prepared = true
+        }
+        val res = Engine.adjust(s, now, deltaSec * 1000L)
+        if (!res.adjusted && !res.skipped) {
+            snapshot = s.snapshot(now)
+            isRunning = s.running
+            return
+        }
+        lastTickSecond = null
+        if (res.adjusted) uiTone(if (deltaSec > 0) "plus" else "minus")
+        if (res.finished) {
+            if (prepared) {
+                resetTimer()
+                return
+            }
+            snapshot = s.snapshot(now)
+            finishSession()
+        } else if (prepared) {
+            snapshot = s.snapshot(now)
+            isRunning = s.running
+        } else {
+            step()
+        }
+    }
+
     fun resetTimer() {
+        if (session != null) uiTone("reset")
         stopTicker()
         session = null
         snapshot = null
@@ -260,6 +308,7 @@ class TimerController(private val ctx: Context) {
         if (after == before) return
         data = data.copy(settings = after)
         persist()
+        if (after.sound != before.sound || after.volume != before.volume) releaseTones()
         if (after.lang != before.lang) applyTtsLocale()
     }
 
@@ -317,25 +366,49 @@ class TimerController(private val ctx: Context) {
         try { tts?.shutdown() } catch (e: Exception) { }
         tts = null
         ttsReady = false
-        try { tone?.release() } catch (e: Exception) { }
-        try { tickGen?.release() } catch (e: Exception) { }
-        tone = null
-        tickGen = null
+        releaseTones()
     }
 
     /* ---------------- audio & haptics ---------------- */
 
     private var tone: ToneGenerator? = null
     private var tickGen: ToneGenerator? = null
+    private var toneVolume = -1
+    private var tickVolume = -1
     private var tts: TextToSpeech? = null
     private var ttsReady = false
 
+    private fun volumeScale(): Float = data.settings.volume.coerceIn(0, 100) / 100f
+
+    private fun phaseTone(): Boolean = data.settings.cueMode == "tone" || data.settings.cueMode == "toneCues"
+    private fun phaseVoice(): Boolean = data.settings.cueMode == "voice" || data.settings.cueMode == "voiceCues"
+    private fun countdownTone(): Boolean = data.settings.cueMode == "tone" || data.settings.cueMode == "voiceCues"
+    private fun countdownVoice(): Boolean = data.settings.cueMode == "voice" || data.settings.cueMode == "toneCues"
+
+    private fun releaseTones() {
+        try { tone?.release() } catch (e: Exception) { }
+        try { tickGen?.release() } catch (e: Exception) { }
+        tone = null
+        tickGen = null
+        toneVolume = -1
+        tickVolume = -1
+    }
+
     private fun ensureAudio() {
-        if (tone == null) {
-            tone = try { ToneGenerator(AudioManager.STREAM_MUSIC, 85) } catch (e: Exception) { null }
-        }
-        if (tickGen == null) {
-            tickGen = try { ToneGenerator(AudioManager.STREAM_MUSIC, 45) } catch (e: Exception) { null }
+        val scale = volumeScale()
+        if (scale > 0f) {
+            val tv = (85 * scale).toInt().coerceIn(1, 100)
+            val kv = (45 * scale).toInt().coerceIn(1, 100)
+            if (tone == null || toneVolume != tv) {
+                try { tone?.release() } catch (e: Exception) { }
+                tone = try { ToneGenerator(AudioManager.STREAM_MUSIC, tv) } catch (e: Exception) { null }
+                toneVolume = tv
+            }
+            if (tickGen == null || tickVolume != kv) {
+                try { tickGen?.release() } catch (e: Exception) { }
+                tickGen = try { ToneGenerator(AudioManager.STREAM_MUSIC, kv) } catch (e: Exception) { null }
+                tickVolume = kv
+            }
         }
         ensureTts()
     }
@@ -366,14 +439,20 @@ class TimerController(private val ctx: Context) {
         }
     }
 
+    /** Activity change: tone and/or voice according to the cue style, plus vibration. */
     fun feedback(kind: String) {
         val s = data.settings
-        if (s.sound) playTone(kind)
+        if (s.activityCues) {
+            if (phaseTone()) playTone(kind)
+            if (phaseVoice()) speak(I18n.t(s.lang, "speak.$kind"))
+        }
         if (s.vibrate) vibrateFor(kind)
-        if (s.voice) speak(I18n.t(s.lang, "speak.$kind"))
     }
 
     private fun playTone(kind: String) {
+        val s = data.settings
+        if (!s.sound || volumeScale() <= 0f) return
+        ensureAudio()
         val g = tone ?: return
         try {
             when (kind) {
@@ -386,19 +465,52 @@ class TimerController(private val ctx: Context) {
         }
     }
 
+    /** Short blips for the timer buttons; the master sound switch still applies. */
+    private fun uiTone(kind: String) {
+        val s = data.settings
+        if (!s.sound || !s.buttonTones || volumeScale() <= 0f) return
+        ensureAudio()
+        val g = tone ?: return
+        try {
+            when (kind) {
+                "plus" -> g.startTone(ToneGenerator.TONE_PROP_BEEP2, 70)
+                "minus" -> g.startTone(ToneGenerator.TONE_PROP_BEEP, 70)
+                "pause" -> g.startTone(ToneGenerator.TONE_PROP_ACK, 60)
+                "resume" -> g.startTone(ToneGenerator.TONE_PROP_BEEP2, 60)
+                "reset" -> g.startTone(ToneGenerator.TONE_PROP_BEEP, 100)
+            }
+        } catch (e: Exception) {
+        }
+    }
+
     private fun tickTone() {
+        val s = data.settings
+        if (!s.sound || !(s.tickSeconds > 0) || volumeScale() <= 0f) return
+        ensureAudio()
         try {
             tickGen?.startTone(ToneGenerator.TONE_PROP_BEEP, 60)
         } catch (e: Exception) {
         }
     }
 
+    /** One countdown step: the tick tone, the spoken number, or both depending on the cue style. */
+    private fun countdownCue(sec: Int) {
+        if (countdownTone()) tickTone()
+        if (countdownVoice()) speak(sec.toString())
+    }
+
     private fun speak(text: String) {
+        val s = data.settings
+        if (!s.sound) return
+        val level = volumeScale()
+        if (level <= 0f) return
         ensureTts()
         val t = tts ?: return
         if (!ttsReady) return
         try {
-            t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "tt-" + System.currentTimeMillis())
+            val params = Bundle()
+            params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, level.coerceIn(0f, 1f))
+            t.speak(text, TextToSpeech.QUEUE_FLUSH, params, "tt-" + System.currentTimeMillis())
         } catch (e: Exception) {
         }
     }

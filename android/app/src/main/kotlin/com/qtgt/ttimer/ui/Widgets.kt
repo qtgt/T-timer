@@ -41,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -103,11 +104,11 @@ fun BrandMark(modifier: Modifier = Modifier, size: Dp = 38.dp, dark: Boolean = t
         val topLeft = Offset(cx - r, cy - r)
         val oval = Size(r * 2f, r * 2f)
         val topA0 = -180f - barAngle + gap
-        drawArc(Palette.Prepare, topA0, (barAngle - gap) - topA0, false, topLeft, oval, style = stroke)
+        drawArc(c.prepare, topA0, (barAngle - gap) - topA0, false, topLeft, oval, style = stroke)
         val workA0 = barAngle + gap
-        drawArc(Palette.Work, workA0, (90f - gap) - workA0, false, topLeft, oval, style = stroke)
+        drawArc(c.work, workA0, (90f - gap) - workA0, false, topLeft, oval, style = stroke)
         val restA0 = 90f + gap
-        drawArc(Palette.Rest, restA0, (180f - barAngle - gap) - restA0, false, topLeft, oval, style = stroke)
+        drawArc(c.rest, restA0, (180f - barAngle - gap) - restA0, false, topLeft, oval, style = stroke)
         val dx = sqrt((outer - half) * (outer - half) - (barY - cy) * (barY - cy))
         val tInk = ink ?: c.ink
         drawLine(tInk, Offset(cx - dx, barY), Offset(cx + dx, barY), strokeWidth = 2f * half, cap = StrokeCap.Round)
@@ -174,21 +175,26 @@ fun Btn(
     enabled: Boolean = true,
     danger: Boolean = false,
     height: Dp = 52.dp,
-    fontSize: Int = 16
+    fontSize: Int = 16,
+    primaryColor: Color = Palette.Work,
+    background: Color? = null,
+    borderColor: Color? = null,
+    textColor: Color? = null
 ) {
     val c = colors
-    val bg = if (primary) Palette.Work else c.surface
-    val fg = when {
+    val bg = background ?: if (primary) primaryColor else c.surface
+    val fg = textColor ?: when {
         primary -> Color.White
         danger -> c.danger
         else -> c.text
     }
+    val edge = borderColor ?: if (primary) Color.Transparent else c.line
     Box(
         modifier = modifier
             .height(height)
             .clip(RoundedCornerShape(14.dp))
             .background(if (enabled) bg else bg.copy(alpha = 0.4f))
-            .border(1.dp, if (primary) Color.Transparent else c.line, RoundedCornerShape(14.dp))
+            .border(1.dp, edge, RoundedCornerShape(14.dp))
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -218,15 +224,16 @@ fun PhaseBadge(label: String, color: Color) {
 }
 
 @Composable
-fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+fun ToggleRow(title: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     val c = colors
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).alpha(if (enabled) 1f else 0.5f),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(title, color = c.text, fontSize = 15.sp, modifier = Modifier.weight(1f))
         Switch(
             checked = checked,
+            enabled = enabled,
             onCheckedChange = onChange,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = Color.White,
@@ -274,18 +281,18 @@ fun PillSwitch(options: List<Pair<String, String>>, selected: String, modifier: 
 
 /** Compact dropdown menu: shows the current choice as a pill and opens a list of options. */
 @Composable
-fun Dropdown(options: List<Pair<String, String>>, selected: String, modifier: Modifier = Modifier, onSelect: (String) -> Unit) {
+fun Dropdown(options: List<Pair<String, String>>, selected: String, modifier: Modifier = Modifier, enabled: Boolean = true, onSelect: (String) -> Unit) {
     val c = colors
     var open by remember { mutableStateOf(false) }
     val label = options.firstOrNull { it.first == selected }?.second ?: selected
-    Box(modifier) {
+    Box(modifier.alpha(if (enabled) 1f else 0.5f)) {
         Row(
             Modifier
                 .height(38.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(c.surface2)
                 .border(1.dp, c.line, RoundedCornerShape(12.dp))
-                .clickable { open = true }
+                .clickable(enabled = enabled) { open = true }
                 .padding(start = 12.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -328,14 +335,14 @@ fun Dropdown(options: List<Pair<String, String>>, selected: String, modifier: Mo
 
 /** Label on the left, dropdown on the right — the settings row for choice fields. */
 @Composable
-fun SelectRow(title: String, options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
+fun SelectRow(title: String, options: List<Pair<String, String>>, selected: String, enabled: Boolean = true, onSelect: (String) -> Unit) {
     val c = colors
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        Modifier.fillMaxWidth().padding(vertical = 6.dp).alpha(if (enabled) 1f else 0.5f),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(title, color = c.text, fontSize = 15.sp, modifier = Modifier.weight(1f).padding(end = 8.dp))
-        Dropdown(options, selected, onSelect = onSelect)
+        Dropdown(options, selected, enabled = enabled, onSelect = onSelect)
     }
 }
 
@@ -350,8 +357,7 @@ fun ttFieldColors() = androidx.compose.material3.OutlinedTextFieldDefaults.color
 )
 
 @Composable
-private fun CycleStats(segments: List<Segment>, snap: Snapshot, lang: String) {
-    val c = colors
+private fun CycleStats(segments: List<Segment>, snap: Snapshot, lang: String, smallSize: Float, labelSize: Float) {
     val cycle = Engine.cycleFor(segments, snap)
     val kinds = Engine.KINDS.filter { k -> k != Engine.KIND_SET_REST && cycle.segments.any { it.kind == k } }
         .ifEmpty { Engine.KINDS.filter { k -> cycle.segments.any { it.kind == k } } }
@@ -359,17 +365,19 @@ private fun CycleStats(segments: List<Segment>, snap: Snapshot, lang: String) {
     Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(18.dp)) {
         for (kind in kinds) {
             val dur = cycle.segments.firstOrNull { it.kind == kind }?.duration ?: 0
+            val col = colors.phase(kind)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     Engine.formatTime(dur * 1000L),
-                    color = Palette.phase(kind),
-                    fontSize = 15.sp,
+                    color = col,
+                    fontSize = smallSize.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     I18n.t(lang, "phase.$kind").uppercase(),
-                    color = c.muted,
-                    fontSize = 9.sp,
+                    color = col,
+                    fontSize = labelSize.sp,
+                    fontWeight = FontWeight.Bold,
                     letterSpacing = 0.8.sp
                 )
             }
@@ -390,14 +398,19 @@ fun TimerRing(
     lang: String,
     size: Dp,
     showCountdown: Boolean = true,
-    hourglass: Boolean = true
+    hourglass: Boolean = true,
+    dialFontBig: Int = 100,
+    dialFontSmall: Int = 100,
+    dialFontLabel: Int = 100
 ) {
     val c = colors
     val finished = snap.finished
     val kind = snap.segment?.kind ?: segments.firstOrNull()?.kind ?: Engine.KIND_PREPARE
-    val phaseColor = if (finished) Palette.Done else Palette.phase(kind)
+    val phaseColor = if (finished) c.done else c.phase(kind)
     val timeMs = if (finished) 0L else snap.remainingMs
-    val timeSize = (size.value * 0.215f).coerceIn(34f, 68f)
+    val bigSize = (size.value * 0.205f).coerceIn(22f, 120f) * (dialFontBig.coerceIn(70, 140) / 100f)
+    val smallSize = (size.value * 0.08f).coerceIn(11f, 48f) * (dialFontSmall.coerceIn(70, 140) / 100f)
+    val labelSize = (size.value * 0.054f).coerceIn(10f, 32f) * (dialFontLabel.coerceIn(70, 140) / 100f)
     val showCycle = view == "cycle" && !finished && snap.segment != null
 
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
@@ -444,7 +457,7 @@ fun TimerRing(
                         val startAngle = -90f + (acc.toFloat() / cycle.totalMs) * 360f
                         val sweep = (seg.duration * 1000f / cycle.totalMs) * 360f
                         drawArc(
-                            color = Palette.phase(seg.kind),
+                            color = c.phase(seg.kind),
                             startAngle = startAngle + gapDeg / 2f,
                             sweepAngle = (sweep - gapDeg).coerceAtLeast(1.5f),
                             useCenter = false,
@@ -477,18 +490,17 @@ fun TimerRing(
         }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.width(size * 0.66f)
+            modifier = Modifier.width(size * 0.72f)
         ) {
-            if (showCycle) {
-                CycleStats(segments, snap, lang)
+            if (showCycle && size >= 150.dp) {
+                CycleStats(segments, snap, lang, smallSize, labelSize)
                 Spacer(Modifier.height(6.dp))
             }
             if (showCountdown) {
-                // the digits share the sand colour with the hourglass and the T in the brand mark
                 Text(
                     text = Engine.formatTime(timeMs),
-                    color = c.sandInk,
-                    fontSize = timeSize.sp,
+                    color = phaseColor,
+                    fontSize = bigSize.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = (-1).sp,
                     maxLines = 1,
@@ -498,9 +510,10 @@ fun TimerRing(
             }
             Text(
                 text = if (finished) I18n.t(lang, "speak.done") else I18n.t(lang, "phase.$kind"),
-                color = if (finished) Palette.Done else c.muted,
-                fontSize = (size.value * 0.055f).coerceIn(13f, 18f).sp,
-                fontWeight = FontWeight.Medium,
+                color = phaseColor,
+                fontSize = labelSize.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = if (showCycle) 1.2.sp else 0.sp,
                 maxLines = 1,
                 textAlign = TextAlign.Center
             )

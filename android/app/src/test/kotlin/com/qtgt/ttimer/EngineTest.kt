@@ -185,4 +185,51 @@ class EngineTest {
         assertEquals(-1, Engine.findIndex(segs, 240_000L))
         assertEquals(-1, Engine.findIndex(segs, -1L))
     }
+
+    @Test
+    fun adjustAddsTimeToCurrentSegmentAndShiftsTheRest() {
+        val s = Engine.createSession(plan(), 0L)
+        s.tick(0L)
+        val res = Engine.adjust(s, 5_000L, 10_000L)
+        assertTrue(res.adjusted)
+        assertFalse(res.skipped)
+        assertEquals(0, res.index)
+        assertEquals(20_000L, s.segments[0].duration * 1000L)
+        assertEquals(20_000L, s.segments[0].end)
+        assertEquals(20_000L, s.segments[1].start)
+        assertEquals(250_000L, s.total)
+        assertEquals(15_000L, s.snapshot(5_000L).remainingMs)
+    }
+
+    @Test
+    fun adjustRemovingAtLeastWhatIsLeftSkipsToNextSegment() {
+        val s = Engine.createSession(plan(), 0L)
+        s.tick(0L)
+        // 5s in, 5s left: removing 10s skips the prepare segment
+        val res = Engine.adjust(s, 5_000L, -10_000L)
+        assertFalse(res.adjusted)
+        assertTrue(res.skipped)
+        assertFalse(res.finished)
+        assertEquals(10_000L, s.elapsed)
+        assertEquals(240_000L, s.total)
+        // removing less than what is left shortens the current segment instead
+        val s2 = Engine.createSession(plan(), 0L)
+        s2.tick(0L)
+        val res2 = Engine.adjust(s2, 2_000L, -3_000L)
+        assertTrue(res2.adjusted)
+        assertEquals(7_000L, s2.segments[0].duration * 1000L)
+        assertEquals(237_000L, s2.total)
+    }
+
+    @Test
+    fun adjustWorksOnAPausedPreparedSession() {
+        val fresh = Engine.createSession(plan(), 0L)
+        fresh.running = false
+        fresh.elapsed = 0L
+        val res = Engine.adjust(fresh, 0L, 30_000L)
+        assertTrue(res.adjusted)
+        assertEquals(40_000L, fresh.segments[0].duration * 1000L)
+        assertEquals(270_000L, fresh.total)
+        assertFalse(fresh.running)
+    }
 }

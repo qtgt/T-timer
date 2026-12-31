@@ -10,10 +10,20 @@ const val APP_ID = "T-timer"
 const val DATA_VERSION = 1
 const val HISTORY_LIMIT = 100
 
+data class ActivityColors(
+    val prepare: String = "#8b5cf6",
+    val work: String = "#f97316",
+    val rest: String = "#0ea5e9",
+    val setRest: String = "#10b981"
+)
+
 data class Settings(
     val sound: Boolean = true,
-    val voice: Boolean = false,
+    val cueMode: String = "tone",
     val vibrate: Boolean = true,
+    val buttonTones: Boolean = true,
+    val activityCues: Boolean = true,
+    val volume: Int = 100,
     val tickSeconds: Int = 3,
     val awake: Boolean = true,
     val showCountdown: Boolean = true,
@@ -21,6 +31,14 @@ data class Settings(
     val showSchedule: Boolean = true,
     val hourglass: Boolean = true,
     val sand: String = "sand",
+    val colors: ActivityColors = ActivityColors(),
+    val dialFontBig: Int = 100,
+    val dialFontSmall: Int = 100,
+    val dialFontLabel: Int = 100,
+    val displayMode: String = "auto",
+    val stepShort: Int = 10,
+    val stepLong: Int = 30,
+    val adjustStopped: Boolean = true,
     val lang: String = "en",
     val theme: String = "auto",
     val view: String = "phase"
@@ -89,6 +107,9 @@ object Store {
 
     private fun str(v: Any?, fallback: String): String = v as? String ?: fallback
 
+    private val CUE_MODES = listOf("tone", "voice", "voiceCues", "toneCues")
+    private val DISPLAY_MODES = listOf("auto", "landscape", "portrait")
+
     /** Seconds before the end for the tick cue; 0 turns it off. Accepts the old boolean "tick" too. */
     private fun readTickSeconds(raw: Map<String, Any?>, fallback: Int): Int {
         val v = raw["tickSeconds"]
@@ -106,13 +127,63 @@ object Store {
         return "sand"
     }
 
+    /** Full "#rrggbb" colours only; anything else falls back to the supplied default. */
+    private fun readHex(v: Any?, fallback: String): String {
+        val s = (v as? String)?.trim()?.lowercase() ?: return fallback
+        return if (s.length == 7 && s[0] == '#' && s.substring(1).all { it in '0'..'9' || it in 'a'..'f' }) s else fallback
+    }
+
+    private fun readColors(v: Any?): ActivityColors {
+        val d = ActivityColors()
+        val m = v as? Map<*, *> ?: return d
+        return ActivityColors(
+            prepare = readHex(m["prepare"], d.prepare),
+            work = readHex(m["work"], d.work),
+            rest = readHex(m["rest"], d.rest),
+            setRest = readHex(m["setRest"], d.setRest)
+        )
+    }
+
+    private fun clampDial(v: Any?, fallback: Int): Int =
+        if (v is Number) v.toInt().coerceIn(70, 140) else fallback.coerceIn(70, 140)
+
+    private fun clampStep(v: Any?, fallback: Int): Int =
+        if (v is Number) v.toInt().coerceIn(1, 600) else fallback
+
     fun sanitizeSettings(raw: Map<String, Any?>?): Settings {
         val d = Settings()
         if (raw == null) return d
+        // Older backups kept "sound cues" and "voice prompts" as two separate switches.
+        val legacySound = raw["sound"] as? Boolean
+        val legacyVoice = raw["voice"] as? Boolean
+        val rawCue = raw["cueMode"] as? String
+        val cueMode: String
+        val sound: Boolean
+        if (rawCue != null && rawCue in CUE_MODES) {
+            cueMode = rawCue
+            sound = legacySound ?: d.sound
+        } else if (legacyVoice == true) {
+            sound = true
+            cueMode = "voiceCues"
+        } else {
+            sound = legacySound ?: d.sound
+            cueMode = "tone"
+        }
+        val vol = raw["volume"]
+        val legacyDial = if (raw["dialFont"] is Number) (raw["dialFont"] as Number).toInt().coerceIn(70, 140) else 100
+        val mode = raw["displayMode"] as? String
+        val displayMode = when {
+            mode != null && mode in DISPLAY_MODES -> mode
+            raw["wideSchedule"] == "below" -> "portrait"
+            else -> d.displayMode
+        }
         return Settings(
-            sound = bool(raw["sound"], d.sound),
-            voice = bool(raw["voice"], d.voice),
+            sound = sound,
+            cueMode = cueMode,
             vibrate = bool(raw["vibrate"], d.vibrate),
+            buttonTones = bool(raw["buttonTones"], d.buttonTones),
+            activityCues = bool(raw["activityCues"], d.activityCues),
+            volume = if (vol is Number) vol.toInt().coerceIn(0, 100) else d.volume,
             tickSeconds = readTickSeconds(raw, d.tickSeconds),
             awake = bool(raw["awake"], d.awake),
             showCountdown = bool(raw["showCountdown"], d.showCountdown),
@@ -120,6 +191,14 @@ object Store {
             showSchedule = bool(raw["showSchedule"], d.showSchedule),
             hourglass = bool(raw["hourglass"], d.hourglass),
             sand = readSand(raw["sand"]),
+            colors = readColors(raw["colors"]),
+            dialFontBig = clampDial(raw["dialFontBig"], legacyDial),
+            dialFontSmall = clampDial(raw["dialFontSmall"], legacyDial),
+            dialFontLabel = clampDial(raw["dialFontLabel"], legacyDial),
+            displayMode = displayMode,
+            stepShort = clampStep(raw["stepShort"], d.stepShort),
+            stepLong = clampStep(raw["stepLong"], d.stepLong),
+            adjustStopped = bool(raw["adjustStopped"], d.adjustStopped),
             lang = if (raw["lang"] == "zh") "zh" else "en",
             theme = when (raw["theme"]) { "light", "dark" -> raw["theme"] as String; else -> "auto" },
             view = if (raw["view"] == "cycle") "cycle" else "phase"
@@ -190,9 +269,18 @@ object Store {
     )
 
     fun settingsToMap(s: Settings): Map<String, Any?> = linkedMapOf(
-        "sound" to s.sound, "voice" to s.voice, "vibrate" to s.vibrate, "tickSeconds" to s.tickSeconds,
-        "awake" to s.awake, "showCountdown" to s.showCountdown, "showMeta" to s.showMeta,
+        "sound" to s.sound, "cueMode" to s.cueMode, "vibrate" to s.vibrate,
+        "buttonTones" to s.buttonTones, "activityCues" to s.activityCues, "volume" to s.volume,
+        "tickSeconds" to s.tickSeconds, "awake" to s.awake,
+        "showCountdown" to s.showCountdown, "showMeta" to s.showMeta,
         "showSchedule" to s.showSchedule, "hourglass" to s.hourglass, "sand" to s.sand,
+        "colors" to linkedMapOf(
+            "prepare" to s.colors.prepare, "work" to s.colors.work,
+            "rest" to s.colors.rest, "setRest" to s.colors.setRest
+        ),
+        "dialFontBig" to s.dialFontBig, "dialFontSmall" to s.dialFontSmall, "dialFontLabel" to s.dialFontLabel,
+        "displayMode" to s.displayMode, "stepShort" to s.stepShort, "stepLong" to s.stepLong,
+        "adjustStopped" to s.adjustStopped,
         "lang" to s.lang, "theme" to s.theme, "view" to s.view
     )
 

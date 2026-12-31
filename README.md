@@ -9,6 +9,13 @@ A modern interval timer for HIIT, Tabata and circuit training — as an offline 
 
 The ring is split into three coloured phases — get ready, work, rest — and a bold **T** separates them. The T stays inside the ring's outer circle. Inside the dial, an hourglass fill drains downward as each segment runs out; the hourglass and the T of the app logo share one dedicated sand colour, separate from the phase colours of the ring. All text inside the dial is drawn in the colour of the activity it belongs to, and the dial has just three text sizes: the big time, the small time and the activity text.
 
+## Screenshots
+
+| Phone (portrait) | Tablet (landscape) |
+| --- | --- |
+| ![T-timer on a phone in portrait layout](help/help-phone.webp) | ![T-timer on a tablet in landscape layout](help/help-tablet.webp) |
+| The schedule sits below the dial. | The schedule sits on the right, at the height of the timer card. |
+
 ## Features
 
 **Timer**
@@ -36,7 +43,7 @@ The ring is split into three coloured phases — get ready, work, rest — and a
 - Dropdowns follow one pattern: Off, a few presets, then Custom — the countdown cue offers Off / 3 / 5 / 10 seconds / custom seconds, the hourglass colour offers Sand / Slate / Mint / Rose / custom colour, and each of the three dial font sizes offers Small / Standard / Large / Extra large / custom percent (70–140 %).
 - **Activity colours**: the colours of Get ready, Work, Rest and Set rest are editable; they recolour the ring, badges, buttons, cycle arcs, schedule blocks and the dial text together, and "Reset colours" restores the defaults.
 - **Dial font sizes**: the three text sizes inside the dial — **Big time** (the countdown digits), **Small time** (the activity durations in Round view) and **Activity text** (the activity names under the times and the hint text) — are set separately, each with its own presets or a custom 70–140 %. Text is sized against the dial itself, so even the largest settings stay inside the ring.
-- **Help & data**: **How to use** opens a help sheet with coloured highlights and a short **Key terms** glossary — what a rep, round, set, set rest, prepare, work, rest and the two views mean — followed by sections on the dial, schedule, adjusting time, sound & cues, display options, backup and the GPL-3.0 licence notice. **Backup & restore** opens export, import and erase. The help text uses the activity colours (prepare purple, work orange, rest blue, set rest green) and the sand colour for the words they describe. On desktop, under the shortcut hint sits a small credit line — `© 2026 qtgt · Free software under GPL-3.0-or-later · Source code` — linking to the author, the licence and the repository.
+- **Help & data**: **How to use** opens a help sheet that starts with an **At a glance** gallery — the phone portrait and tablet landscape layouts shown above — followed by coloured highlights and a short **Key terms** glossary — what a rep, round, set, set rest, prepare, work, rest and the two views mean — followed by sections on the dial, schedule, adjusting time, sound & cues, display options, backup and the GPL-3.0 licence notice. **Backup & restore** opens export, import and erase. The help text uses the activity colours (prepare purple, work orange, rest blue, set rest green) and the sand colour for the words they describe. On desktop, under the shortcut hint sits a small credit line — `© 2026 qtgt · Free software under GPL-3.0-or-later · Source code` — linking to the author, the licence and the repository.
 - English and Simplified Chinese, English by default. Light, dark or system theme.
 
 **Backup & restore**
@@ -122,10 +129,12 @@ cd android
 index.html  style.css  app.js  engine.js      web app
 manifest.webmanifest  sw.js  .nojekyll        PWA / Pages
 icons/                                        icon.svg, icon-light.svg, PNGs (192/512)
+help/                                         help-phone.webp, help-tablet.webp (screenshots, web help gallery)
 android/                                      Gradle project
   app/src/main/kotlin/com/qtgt/ttimer/
     Engine.kt  I18n.kt  Json.kt  Store.kt  Controller.kt  MainActivity.kt
-    ui/Theme.kt  ui/Widgets.kt  ui/TimerScreen.kt  ui/PlansUi.kt  ui/SettingsUi.kt
+    ui/Theme.kt  ui/Widgets.kt  ui/TimerScreen.kt  ui/PlansUi.kt  ui/SettingsUi.kt  ui/HelpUi.kt
+  app/src/main/res/drawable-nodpi/            help_phone.webp, help_tablet.webp (same screenshots for Android)
   app/src/test/kotlin/com/qtgt/ttimer/        EngineTest.kt  StoreTest.kt
 LICENSE
 ```
@@ -185,6 +194,13 @@ T-timer © 2026 [qtgt](https://github.com/qtgt). Licensed under the **GNU Genera
 
 圆环被粗体的 **T** 分成准备、训练、休息三段颜色，T 的三端收在圆环外沿以内。表盘内部有一层随当前阶段剩余时间向下退去的沙漏填充，沙漏和图标里的 T 共用一种单独的沙色，与圆环的阶段颜色区分开。表盘里的文字都使用对应活动的颜色，并且只有三种字号：大时间、小时间和活动文字。
 
+### 界面截图
+
+| 手机（竖屏） | 平板（横屏） |
+| --- | --- |
+| ![手机竖屏下的 T-timer 界面](help/help-phone.webp) | ![平板横屏下的 T-timer 界面](help/help-tablet.webp) |
+| 安排在表盘下方。 | 安排在右侧，与计时卡片等高。 |
+
 ### 功能
 
 **计时**
@@ -212,7 +228,7 @@ T-timer © 2026 [qtgt](https://github.com/qtgt). Licensed under the **GNU Genera
 - 下拉选项遵循同一套形式：关闭、几个预设、再加自定义——倒计时提示是 关闭 / 3 秒 / 5 秒 / 10 秒 / 自定义秒数，沙漏颜色是 沙金 / 雾灰 / 薄荷 / 玫瑰 / 自定义颜色，三项表盘字号各自都是 小 / 标准 / 大 / 特大 / 自定义比例（70–140 %）。
 - **活动类型颜色**：准备、训练、休息、组间休息四种颜色都可修改，圆环、徽标、按钮、整轮圆弧、安排色块和表盘文字会一起换色；“恢复默认颜色”可一键还原。
 - **表盘字号**：表盘里的三种字号——**大时间**（倒计时数字）、**小时间**（整轮视图里的活动时长）和**活动文字**（时间下方的活动名称与提示文字）——可以分别设置，每项都有自己的预设和 70–140 % 自定义比例。文字都按表盘自身尺寸计算，调到最大也不会溢出圆环。
-- **帮助与数据**：**使用说明**打开说明弹层，里面有彩色高亮和一小段术语速查——解释 rep、轮、组、组间休息、准备、训练、休息和两种视图——后面依次是表盘、安排、临时增减时长、声音与提示、显示与外观、备份与还原和 GPL-3.0 许可说明。**备份与还原**打开导出、导入和清空。说明文字用活动颜色（准备紫、训练橙、休息蓝、组间休息绿）和沙色标出对应的词。桌面端在快捷键提示下方有一行版权说明——`© 2026 qtgt · 自由软件，采用 GPL-3.0-or-later 传染性开源协议 · 源代码`——分别链接到作者、许可条款和仓库。
+- **帮助与数据**：**使用说明**打开说明弹层，开头是**界面一览**——即上方手机竖屏与平板横屏两张示意图——接着是彩色高亮和一小段术语速查——解释 rep、轮、组、组间休息、准备、训练、休息和两种视图——后面依次是表盘、安排、临时增减时长、声音与提示、显示与外观、备份与还原和 GPL-3.0 许可说明。**备份与还原**打开导出、导入和清空。说明文字用活动颜色（准备紫、训练橙、休息蓝、组间休息绿）和沙色标出对应的词。桌面端在快捷键提示下方有一行版权说明——`© 2026 qtgt · 自由软件，采用 GPL-3.0-or-later 传染性开源协议 · 源代码`——分别链接到作者、许可条款和仓库。
 - 支持 English 与简体中文，默认英文；主题可选浅色、深色或跟随系统。
 
 **备份与还原**

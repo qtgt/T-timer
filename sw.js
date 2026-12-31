@@ -4,7 +4,7 @@
  * Free software under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
  * Distributed WITHOUT ANY WARRANTY; see LICENSE for the full terms.
  */
-var CACHE = 't-timer-v14';
+var CACHE = 't-timer-v15';
 var ASSETS = [
   './',
   './index.html',
@@ -17,7 +17,9 @@ var ASSETS = [
   './icons/icon-512.png',
   './icons/icon-light.svg',
   './icons/icon-light-192.png',
-  './icons/icon-light-512.png'
+  './icons/icon-light-512.png',
+  './help/help-phone.webp',
+  './help/help-tablet.webp'
 ];
 
 self.addEventListener('install', function (event) {

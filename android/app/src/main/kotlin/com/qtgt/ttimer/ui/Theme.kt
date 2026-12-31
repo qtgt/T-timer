@@ -15,6 +15,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import com.qtgt.ttimer.ActivityColors
 
 /** The app's phase colours, shared by the icon, the rings and the schedule chips. */
 object Palette {
@@ -47,7 +48,12 @@ data class AppColors(
     val tileTop: Color,
     val tileBottom: Color,
     val sandInk: Color,
-    val sandFill: Color
+    val sandFill: Color,
+    val prepare: Color = Palette.Prepare,
+    val work: Color = Palette.Work,
+    val rest: Color = Palette.Rest,
+    val setRest: Color = Palette.SetRest,
+    val done: Color = Palette.Done
 )
 
 val LightAppColors = AppColors(
@@ -105,6 +111,14 @@ fun withSand(base: AppColors, sand: String, dark: Boolean): AppColors {
     return base.copy(sandInk = ink, sandFill = fill)
 }
 
+/** Mixes two colours: t = 0 gives a, t = 1 gives b. */
+fun mixColor(a: Color, b: Color, t: Float): Color = Color(
+    red = a.red + (b.red - a.red) * t,
+    green = a.green + (b.green - a.green) * t,
+    blue = a.blue + (b.blue - a.blue) * t,
+    alpha = a.alpha + (b.alpha - a.alpha) * t
+)
+
 private fun blend(a: Color, b: Color, t: Float): Color = Color(
     red = a.red + (b.red - a.red) * t,
     green = a.green + (b.green - a.green) * t,
@@ -117,6 +131,23 @@ val LocalAppColors = staticCompositionLocalOf { LightAppColors }
 val colors: AppColors
     @Composable @ReadOnlyComposable get() = LocalAppColors.current
 
+/** Colour of an activity kind, following the user's activity colours. */
+fun AppColors.phase(kind: String): Color = when (kind) {
+    "prepare" -> prepare
+    "work" -> work
+    "rest" -> rest
+    "setRest" -> setRest
+    else -> done
+}
+
+/** Parses "#rrggbb"; returns null when the text is not a full hex colour. */
+fun parseHexColor(hex: String, fallback: Color): Color {
+    val v = hex.trim()
+    if (v.length != 7 || v[0] != '#') return fallback
+    val rgb = v.substring(1).toLongOrNull(16) ?: return fallback
+    return Color((0xFF000000L or rgb).toInt())
+}
+
 fun resolveDark(theme: String, systemDark: Boolean): Boolean = when (theme) {
     "dark" -> true
     "light" -> false
@@ -127,8 +158,14 @@ fun resolveDark(theme: String, systemDark: Boolean): Boolean = when (theme) {
 fun systemDark(): Boolean = isSystemInDarkTheme()
 
 @Composable
-fun TTimerTheme(dark: Boolean, sand: String = "sand", content: @Composable () -> Unit) {
-    val ac = withSand(if (dark) DarkAppColors else LightAppColors, sand, dark)
+fun TTimerTheme(dark: Boolean, sand: String = "sand", activityColors: ActivityColors = ActivityColors(), content: @Composable () -> Unit) {
+    val base = withSand(if (dark) DarkAppColors else LightAppColors, sand, dark)
+    val ac = base.copy(
+        prepare = parseHexColor(activityColors.prepare, Palette.Prepare),
+        work = parseHexColor(activityColors.work, Palette.Work),
+        rest = parseHexColor(activityColors.rest, Palette.Rest),
+        setRest = parseHexColor(activityColors.setRest, Palette.SetRest)
+    )
     val scheme = if (dark) {
         darkColorScheme(
             primary = Palette.Work, onPrimary = Color.White, onSecondary = Color.White,

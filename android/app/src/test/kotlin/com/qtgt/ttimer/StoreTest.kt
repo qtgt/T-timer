@@ -37,7 +37,14 @@ class StoreTest {
         assertEquals("phase", d.settings.view)
         assertTrue(d.settings.sound && d.settings.vibrate && d.settings.awake)
         assertEquals(3, d.settings.tickSeconds)
-        assertEquals(false, d.settings.voice)
+        assertEquals("tone", d.settings.cueMode)
+        assertEquals(100, d.settings.volume)
+        assertTrue(d.settings.buttonTones && d.settings.activityCues && d.settings.adjustStopped)
+        assertEquals(10, d.settings.stepShort)
+        assertEquals(30, d.settings.stepLong)
+        assertEquals("auto", d.settings.displayMode)
+        assertEquals(ActivityColors(), d.settings.colors)
+        assertEquals(100, d.settings.dialFontBig)
         assertTrue(d.settings.showCountdown && d.settings.showMeta && d.settings.showSchedule && d.settings.hourglass)
         assertEquals("sand", d.settings.sand)
         assertTrue(d.history.isEmpty())
@@ -230,7 +237,8 @@ class StoreTest {
         assertEquals(false, s.hourglass)
         assertEquals("sand", s.sand)
         assertEquals(true, s.sound)
-        assertEquals(true, s.voice)
+        // the old separate "voice" switch migrates to the voice cues style
+        assertEquals("voiceCues", s.cueMode)
         assertEquals(false, s.vibrate)
         assertEquals(60, s.tickSeconds)
         assertEquals(false, s.awake)
@@ -322,5 +330,62 @@ class StoreTest {
         assertEquals("[]", Json.stringify(emptyList<Any>()))
         assertEquals("{}", Json.stringify(emptyMap<String, Any>()))
         assertEquals("1", Json.stringify(1.0))
+    }
+
+    @Test
+    fun cueModesAndLegacyVoiceSwitch() {
+        assertEquals("tone", Store.sanitizeSettings(mapOf("sound" to false)).cueMode)
+        assertEquals(false, Store.sanitizeSettings(mapOf("sound" to false)).sound)
+        assertEquals("toneCues", Store.sanitizeSettings(mapOf("cueMode" to "toneCues")).cueMode)
+        assertEquals("voice", Store.sanitizeSettings(mapOf("cueMode" to "voice")).cueMode)
+        // legacy voice=true turns sound on and picks voice for phases and tone for the countdown
+        val legacy = Store.sanitizeSettings(mapOf("voice" to true, "sound" to false))
+        assertEquals(true, legacy.sound)
+        assertEquals("voiceCues", legacy.cueMode)
+        // a known cueMode wins over a stale voice flag
+        assertEquals("tone", Store.sanitizeSettings(mapOf("cueMode" to "tone", "voice" to true)).cueMode)
+    }
+
+    @Test
+    fun volumeColorsFontsDisplayModeAndStepsAreSanitized() {
+        val s = Store.sanitizeSettings(mapOf(
+            "volume" to 250, "buttonTones" to false, "activityCues" to false,
+            "dialFont" to 120,
+            "colors" to mapOf("prepare" to "#FF0000", "work" to "nope", "rest" to "#00ff00"),
+            "displayMode" to "landscape", "stepShort" to 0, "stepLong" to 999, "adjustStopped" to false
+        ))
+        assertEquals(100, s.volume)
+        assertEquals(false, s.buttonTones)
+        assertEquals(false, s.activityCues)
+        // the single legacy dialFont seeds all three sizes
+        assertEquals(120, s.dialFontBig)
+        assertEquals(120, s.dialFontSmall)
+        assertEquals(120, s.dialFontLabel)
+        assertEquals("#ff0000", s.colors.prepare)
+        assertEquals("#f97316", s.colors.work)
+        assertEquals("#00ff00", s.colors.rest)
+        assertEquals("#10b981", s.colors.setRest)
+        assertEquals("landscape", s.displayMode)
+        assertEquals(1, s.stepShort)
+        assertEquals(600, s.stepLong)
+        assertEquals(false, s.adjustStopped)
+
+        assertEquals("portrait", Store.sanitizeSettings(mapOf("wideSchedule" to "below")).displayMode)
+        assertEquals("auto", Store.sanitizeSettings(mapOf("displayMode" to "weird")).displayMode)
+        assertEquals(70, Store.sanitizeSettings(mapOf("dialFontBig" to 10)).dialFontBig)
+        assertEquals(140, Store.sanitizeSettings(mapOf("dialFontLabel" to 500)).dialFontLabel)
+        assertEquals(0, Store.sanitizeSettings(mapOf("volume" to -5)).volume)
+    }
+
+    @Test
+    fun settingsMapMatchesWebKeys() {
+        val m = Store.settingsToMap(Settings())
+        for (key in listOf(
+            "sound", "cueMode", "vibrate", "buttonTones", "activityCues", "volume", "tickSeconds",
+            "awake", "showCountdown", "showMeta", "showSchedule", "hourglass", "sand", "colors",
+            "dialFontBig", "dialFontSmall", "dialFontLabel", "displayMode", "stepShort", "stepLong",
+            "adjustStopped", "lang", "theme", "view"
+        )) assertTrue("missing $key", m.containsKey(key))
+        assertTrue(!m.containsKey("voice") && !m.containsKey("tick") && !m.containsKey("dialFont"))
     }
 }
