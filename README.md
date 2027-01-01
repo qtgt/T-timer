@@ -1,8 +1,9 @@
 # T-timer
 
-**English** | [简体中文](#简体中文)
-
 A modern interval timer for HIIT, Tabata and circuit training — as an offline web app (PWA) and a native Android app, built from the same engine and the same JSON backup format.
+面向 HIIT、Tabata 和循环训练的现代间歇计时器：离线网页应用（PWA）与原生 Android 应用，共用同一套计时引擎和同一种 JSON 备份格式。
+
+**English** | [简体中文](#简体中文)
 
 - Web app (GitHub Pages): https://qtgt.github.io/T-timer/
 - Android APK: see the [Releases](../../releases) page
@@ -186,8 +187,6 @@ T-timer © 2026 [qtgt](https://github.com/qtgt). Licensed under the **GNU Genera
 ---
 
 ## 简体中文
-
-面向 HIIT、Tabata 和循环训练的现代间歇计时器：离线网页应用（PWA）与原生 Android 应用，共用同一套计时引擎和同一种 JSON 备份格式。
 
 - 网页版（GitHub Pages）：https://qtgt.github.io/T-timer/
 - Android APK：见 [Releases](../../releases) 页面
