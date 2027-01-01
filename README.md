@@ -15,9 +15,9 @@ Offline interval timer for HIIT, Tabata, circuit training and Pomodoro. Availabl
 | --- | --- |
 | ![T-timer on a phone](help/help-phone.webp) | ![T-timer on a tablet](help/help-tablet.webp) |
 
-| Dark theme | Edit plan |
-| --- | --- |
-| ![T-timer in dark theme](help/help-dark.png) | ![Edit plan sheet](help/help-plan.png) |
+| Dark theme | Edit plan | Settings (English) | 设置（中文） |
+| --- | --- | --- | --- |
+| ![T-timer in dark theme](help/help-dark.png) | ![Edit plan sheet](help/help-plan.png) | ![Settings in English](help/help-settings-en.png) | ![中文设置页](help/help-settings-zh.png) |
 
 ## Features
 
