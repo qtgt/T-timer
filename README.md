@@ -7,6 +7,12 @@ Offline interval timer for HIIT, Tabata, circuit training and Pomodoro. Availabl
 - Web app: https://qtgt.github.io/T-timer/
 - Android APK: see [Releases](../../releases)
 
+## Screenshots
+
+| Phone (portrait) | Tablet (landscape) |
+| --- | --- |
+| ![T-timer on a phone](help/help-phone.webp) | ![T-timer on a tablet](help/help-tablet.webp) |
+
 ## Features
 
 - Custom plans (prepare, work, rest, rounds, sets, set rest) plus five starter plans: Tabata 20/10, HIIT 40/20, squats, plank, Pomodoro.
@@ -69,6 +75,8 @@ GPL-3.0-or-later. See [LICENSE](LICENSE).
 
 - 网页版：https://qtgt.github.io/T-timer/
 - Android APK：见 [Releases](../../releases)
+
+界面截图见上方。
 
 功能：自定义方案（准备、训练、休息、轮数、组数、组间休息）及 5 个内置方案；单段 / 整轮两种表盘视图与进度安排；开始 / 暂停 / 跳过 / 重置、±10s / ±30s 临时调时；提示音或语音、倒计时提示、震动、屏幕常亮；浅色 / 深色主题，中英双语；JSON 导出导入（合并或替换），保留最近 100 条记录。网页端快捷键：`空格` 开始/暂停、`S` 跳过、`R` 重置、`V` 切换视图。
 
