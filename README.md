@@ -8,6 +8,8 @@ Offline interval timer for HIIT, Tabata, circuit training and Pomodoro. Availabl
 
 - Web app: https://qtgt.github.io/T-timer/
 - Android APK: see [Releases](../../releases)
+- 网页版：https://qtgt.github.io/T-timer/
+- Android APK：见 [Releases](../../releases)
 
 ## Screenshots
 
@@ -82,9 +84,6 @@ GPL-3.0-or-later. See [LICENSE](LICENSE).
 ---
 
 ## 简体中文
-
-- 网页版：https://qtgt.github.io/T-timer/
-- Android APK：见 [Releases](../../releases)
 
 界面截图见上方。
 
