@@ -15,6 +15,10 @@ Offline interval timer for HIIT, Tabata, circuit training and Pomodoro. Availabl
 | --- | --- |
 | ![T-timer on a phone](help/help-phone.webp) | ![T-timer on a tablet](help/help-tablet.webp) |
 
+| Dark theme | Edit plan |
+| --- | --- |
+| ![T-timer in dark theme](help/help-dark.png) | ![Edit plan sheet](help/help-plan.png) |
+
 ## Features
 
 - Custom plans (prepare, work, rest, rounds, sets, set rest) plus five starter plans: Tabata 20/10, HIIT 40/20, squats, plank, Pomodoro.
