@@ -1,6 +1,7 @@
 # T-timer
 
 Offline interval timer for HIIT, Tabata, circuit training and Pomodoro. Available as a web app (PWA) and an Android app; both share the same plans and JSON backup format.
+
 面向 HIIT、Tabata、循环训练和番茄钟的离线间歇计时器：提供网页版（PWA）与 Android 版，方案、记录与 JSON 备份互通。
 
 **English** | [简体中文](#简体中文)
